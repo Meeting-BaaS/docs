@@ -74,6 +74,8 @@ Triggered whenever a bot's status changes (e.g., from `queued` to `joining_call`
 - `created_at`: ISO 8601 timestamp when this status change occurred
 - `start_time` *(optional)*: Unix timestamp in seconds when recording started. Only present on `in_call_recording`
 - `error_message` *(optional)*: Human-readable description of the failure. Present on `recording_failed` and `meeting_error`, and may appear on other error states
+- `attempt` *(optional)*: The retry attempt now being started, counted from 1. Only present on `retrying`
+- `max` *(optional)*: The maximum number of attempts allowed, which depends on the platform (for example 5 for Zoom). Only present on `retrying`
 
 **Status Codes**
 
@@ -83,7 +85,10 @@ The `status.code` field can contain any of the values below, grouped here by whe
 
 - `queued`: Bot is queued and waiting to join
 - `pickup_delayed`: The bot has stayed in the `queued` status longer than the expected pickup window. **No action is required on your end** — this is informational. The bot may still proceed normally to `joining_call`, and our team is automatically notified to investigate persistent occurrences
+- `retrying`: A join attempt failed and the bot has been queued for another try. The payload includes `attempt` and `max`. This status is not terminal: a `bot.failed` webhook follows only if every attempt fails
+- `awaiting_reconciliation`: The bot has left the meeting and part of its recording is still being moved to storage. **No action is required on your end.** Transcription and completion continue on their own once the files are in place
 - `transcribing`: Bot has exited and transcription is in progress
+- `transcription_failed`: The recording succeeded but transcription failed. The recording artifacts are available, and you can run transcription again with the [retranscribe endpoint](/docs/api-v2/controlling-bots#retry-transcription)
 - `completed`: Bot has finished successfully (terminal state)
 - `failed`: Bot has failed (terminal state)
 
@@ -94,7 +99,7 @@ The `status.code` field can contain any of the values below, grouped here by whe
 - `in_waiting_for_host`: Bot is waiting for the host to start or admit it (Zoom only)
 - `in_call_not_recording`: Bot has joined the call but recording has not yet started
 - `in_call_recording`: Bot is in the meeting and recording. The payload includes `start_time`
-- `recording_paused`: Recording has been paused (e.g., via the pause-recording endpoint)
+- `recording_paused`: Recording has been paused via the [pause-recording endpoint](/docs/api-v2/controlling-bots#pause-and-resume-recording)
 - `recording_resumed`: Recording has resumed after a pause
 - `call_ended`: Bot has left the meeting
 - `recording_succeeded`: Recording finished and artifacts were captured successfully
@@ -190,6 +195,149 @@ Triggered in real-time when a chat message is received in the meeting. This allo
 - `sent_at`: ISO 8601 timestamp when this webhook was dispatched by the server (not when the message was sent in the meeting)
 
 **Note:** The bot's own messages (sent via the [send chat message](/docs/api-v2/reference/bots/sendChatMessage) endpoint) do not trigger this webhook — only messages from meeting participants are delivered. For a complete record of all chat messages (including bot-sent messages), use the `chat_messages` artifact available in the [bot.completed webhook](#botcompleted) and [bot details endpoint](/docs/api-v2/reference/bots/getBotDetails). See the [Artifacts documentation](/docs/api-v2/artifacts) for the artifact structure.
+
+### `bot.chat_status`
+
+Sent once per bot, shortly after it joins the meeting. It tells you whether the bot can send and receive chat in this meeting, so you know up front if [chat messages](/docs/api-v2/controlling-bots#send-a-chat-message) and the `bot.chat_message` webhook will work.
+
+**Use Cases:**
+
+- Hide or disable chat features in your UI when chat is unavailable
+- Skip sending chat messages that would be refused
+- Explain to your users why no chat messages were captured
+
+**Payload:**
+
+```json
+{
+  "event": "bot.chat_status",
+  "data": {
+    "bot_id": "123e4567-e89b-12d3-a456-426614174000",
+    "event_id": null,
+    "available": false,
+    "reason": "organizer_disabled",
+    "sent_at": "2025-01-15T10:30:20Z"
+  },
+  "extra": {
+    "customer_id": "12345"
+  }
+}
+```
+
+**Fields:**
+
+- `available`: `true` when the bot can send and receive chat in this meeting
+- `reason`: Why chat is unavailable, or `null` when `available` is `true`:
+  - `organizer_disabled`: Chat is disabled by the meeting host or the meeting policy
+  - `panel_not_attached`: The meeting's chat never became usable for the bot
+  - `send_failed`: Chat opened, but sending a message failed
+- `sent_at`: ISO 8601 timestamp when this webhook was sent
+
+### Participant events
+
+<Callout type="info">
+Participant events are currently sent for **Microsoft Teams** meetings. Google Meet and Zoom bots do not send them yet.
+</Callout>
+
+Four webhooks describe who is in the meeting while it happens, without waiting for the final `participants` list:
+
+| Event | Sent when |
+|-------|-----------|
+| `bot.meeting_metadata` | Once per meeting, shortly after the bot first sees who is in the meeting |
+| `bot.participant_joined` | A participant joins, or is already in the meeting when the bot arrives |
+| `bot.participant_left` | A participant leaves |
+| `bot.participant_updated` | A participant's microphone, camera or screen sharing state changes |
+
+**Use Cases:**
+
+- Build a live attendance timeline
+- Detect when a specific participant joins or leaves
+- Track who is sharing their screen or has their camera on
+
+**Payload (`bot.participant_joined` / `bot.participant_left`):**
+
+```json
+{
+  "event": "bot.participant_joined",
+  "data": {
+    "bot_id": "123e4567-e89b-12d3-a456-426614174000",
+    "event_id": null,
+    "participant_event_id": "5d0c7c3e-2b1f-4e0a-9c57-0f1f2b6f3a11",
+    "type": "joined",
+    "participant": {
+      "id": "b6c1f0de-4a52-4f0e-8d3b-2f9a7c1e5d60"
+    },
+    "occurred_at": "2025-01-15T10:30:05Z"
+  },
+  "extra": {
+    "customer_id": "12345"
+  }
+}
+```
+
+**Payload (`bot.participant_updated`):**
+
+```json
+{
+  "event": "bot.participant_updated",
+  "data": {
+    "bot_id": "123e4567-e89b-12d3-a456-426614174000",
+    "event_id": null,
+    "participant_event_id": "a3b1d0e4-6f52-4d8b-8a1c-7c9e5f2b1d33",
+    "type": "updated",
+    "participant": {
+      "id": "b6c1f0de-4a52-4f0e-8d3b-2f9a7c1e5d60"
+    },
+    "state": {
+      "mic": true,
+      "camera": false,
+      "screenshare": true
+    },
+    "occurred_at": "2025-01-15T10:41:12Z"
+  },
+  "extra": {
+    "customer_id": "12345"
+  }
+}
+```
+
+**Payload (`bot.meeting_metadata`):**
+
+```json
+{
+  "event": "bot.meeting_metadata",
+  "data": {
+    "bot_id": "123e4567-e89b-12d3-a456-426614174000",
+    "event_id": null,
+    "participant_event_id": "c7e2f9a0-1d34-4b6e-9f08-2a5b7c8d9e44",
+    "type": "metadata",
+    "metadata": {
+      "platform": "microsoft_teams",
+      "title": null,
+      "participant_count": 4
+    },
+    "occurred_at": "2025-01-15T10:30:04Z"
+  },
+  "extra": {
+    "customer_id": "12345"
+  }
+}
+```
+
+**Fields:**
+
+- `participant_event_id`: Unique identifier of this event. It is also the id of the matching entry in the [participant events artifact](/docs/api-v2/artifacts#participant-events-artifact)
+- `type`: `joined`, `left`, `updated` or `metadata`, mirroring the webhook event name
+- `participant.id`: The platform's identifier for the participant, an opaque string that stays the same for that participant across the events of one meeting. It is pseudonymous: display names are deliberately not included in these events
+- `state` *(`bot.participant_updated` only)*: The participant's media state. `mic` and `camera` say whether the participant is sending audio and video, `screenshare` whether they are sharing their screen
+- `metadata` *(`bot.meeting_metadata` only)*: `platform`, the meeting `title` when the platform exposes it (otherwise `null`), and `participant_count`, the number of participants the bot had seen at that point
+- `occurred_at`: ISO 8601 timestamp when the event was observed in the meeting
+
+**Notes:**
+
+- Rapid media changes are grouped per participant: a burst of toggles produces one `bot.participant_updated` event carrying the state the participant settled on, with `occurred_at` set to the first change. A toggle that returns to the previous state within a few seconds produces no event.
+- `participant_count` in `bot.meeting_metadata` can undercount early in a meeting. Use the `bot.participant_joined` events for attendance.
+- Every event is also stored in the [participant events artifact](/docs/api-v2/artifacts#participant-events-artifact), available from the bot details endpoint.
 
 ### `bot.failed`
 
@@ -444,6 +592,29 @@ Triggered when an event is cancelled in a connected calendar.
   }
 }
 ```
+
+## Google Meet Workspace Webhooks
+
+### `meet_workspace.invalidated`
+
+Triggered when a [meet workspace](/docs/api-v2/authenticated-bots/meet) is disabled automatically because Google rejected its SAML sign-in, usually because the certificate in Google Admin Console no longer matches the workspace's certificate. Until the workspace is re-enabled, none of its logins are assigned to bots.
+
+**Payload:**
+
+```json
+{
+  "event": "meet_workspace.invalidated",
+  "data": {
+    "workspace_id": "123e4567-e89b-12d3-a456-426614174000",
+    "domain": "bots.acme.com",
+    "error_code": "MEET_LOGIN_FAILED_SAML_REJECTED",
+    "last_error_message": "Google rejected the SAML assertion",
+    "occurred_at": "2025-01-15T10:30:00Z"
+  }
+}
+```
+
+**What to do:** Fix the configuration, check it with [`POST /v2/meet-workspaces/{workspace_id}/verify`](/docs/api-v2/reference/meet-workspaces/verifyMeetWorkspace), then re-enable the workspace. See [Re-enabling an invalid resource](/docs/api-v2/authenticated-bots/meet/setup#re-enabling-an-invalid-resource).
 
 ## Webhook Delivery
 
