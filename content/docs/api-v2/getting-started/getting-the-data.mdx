@@ -43,6 +43,34 @@ curl -X GET "https://api.meetingbaas.com/v2/bots/BOT-ID" \
 }
 ```
 
+## Listing Bots
+
+To find bots without knowing their IDs, list them with filters:
+
+```bash
+curl -G "https://api.meetingbaas.com/v2/bots" \
+     -H "x-meeting-baas-api-key: YOUR-API-KEY" \
+     --data-urlencode "status=completed" \
+     --data-urlencode "meeting_platform=teams" \
+     --data-urlencode "created_after=2025-01-01T00:00:00Z" \
+     --data-urlencode "limit=50"
+```
+
+**Filters** (all optional):
+
+- `status`: One bot status, or several separated by commas. `queued,joining_call` returns bots in either status
+- `meeting_platform`: `zoom`, `meet` or `teams`
+- `bot_name`, `bot_id`, `meeting_url`, `participant_name`: Case-insensitive partial match
+- `created_after` / `created_before`: ISO 8601 timestamps, at most 90 days in the past
+- `ended_after`: ISO 8601 timestamp, returns bots that ended after it
+- `extra`: Match values in the bot's `extra` metadata, as `field:value` or `field1:value1,field2:value2`. Values are matched exactly, and every condition must match
+
+**Pagination:** `limit` sets the page size (default 50, maximum 250). The response includes `cursor` for the next page and `prev_cursor` for the previous one. Pass the value back as the `cursor` query parameter, and stop when `cursor` is `null`. To page backward, prefix the cursor with `-`.
+
+Scheduled bots that have not joined yet are listed separately with `GET /v2/bots/scheduled`, which accepts the same style of filters plus `scheduled_after` and `scheduled_before`.
+
+See the [list bots](/docs/api-v2/reference/bots/listBots) and [list scheduled bots](/docs/api-v2/reference/bots/listScheduledBots) reference for every filter.
+
 ## Getting Bot Status
 
 For a lightweight status check:
@@ -79,7 +107,7 @@ curl -X GET "https://api.meetingbaas.com/v2/bots/BOT-ID/screenshots" \
 
 ## Artifact URLs
 
-All artifact URLs (video, audio, transcription, diarization) are **presigned S3 URLs** that are valid for **4 hours**. Make sure to download them within this time window.
+All artifact URLs (video, audio, transcription, diarization, chat messages, participant events) are **presigned S3 URLs** that are valid for **4 hours**. Make sure to download them within this time window.
 
 For detailed information about each artifact type, their formats, and use cases, see the [Artifacts documentation](/docs/api-v2/artifacts).
 

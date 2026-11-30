@@ -16,6 +16,7 @@ When a bot completes recording a meeting, it generates several artifacts that yo
 - **Raw Transcription**: Provider-specific transcription with advanced features
 - **Diarization**: Speaker identification and timing data
 - **Chat Messages**: JSON file containing all chat messages exchanged during the meeting
+- **Participant Events**: JSON file listing participant joins, leaves and media changes during the meeting (Microsoft Teams)
 
 All artifacts are accessed via presigned URLs provided in bot details responses and webhook payloads.
 
@@ -375,6 +376,34 @@ The chat messages artifact contains all chat messages exchanged during the meeti
 - **Google Meet**: `sender_id` is an auto-assigned sequential participant ID (same as in diarization). Since Google Meet does not provide native participant IDs, these are generated internally and may be `null` in some cases.
 - **Microsoft Teams**: `sender_id` is always `null` (Teams does not provide a participant ID mapping for chat senders). Sender names are resolved from the platform's display name field.
 - **Zoom**: `sender_id` is the Zoom SDK user ID (numeric, e.g., `16778240`). Both received messages and bot-sent messages include the SDK user ID.
+
+## Participant Events Artifact
+
+The participant events artifact is the timeline of who joined and left the meeting and when participants changed their microphone, camera or screen sharing state. It holds the same events that are delivered live through the [participant event webhooks](/docs/api-v2/webhooks#participant-events).
+
+**Format**: JSON file containing an array of events in the order they were observed
+
+**When Available**: Microsoft Teams meetings in which the bot observed at least one participant event. For Google Meet and Zoom bots, and for meetings where no event was captured, this artifact is not generated.
+
+**Each entry includes**:
+
+- `participant_event_id`: Unique identifier of the event. It matches the `participant_event_id` of the webhook sent for the same event, so you can reconcile webhooks you received with the complete list
+- `type`: `joined`, `left`, `updated` or `metadata`
+- `occurred_at`: ISO 8601 timestamp when the event was observed in the meeting
+- The details for that event type: the participant's pseudonymous id for `joined`, `left` and `updated`, the microphone, camera and screen sharing state for `updated`, and the platform, title and participant count for `metadata`
+
+Participant display names are deliberately not included. To map events to people, use the `participants` array of the bot details response.
+
+**Use Cases**:
+
+- Attendance reports with join and leave times
+- Measuring how long each participant stayed
+- Finding when someone shared their screen
+- Backfilling participant events your webhook endpoint missed
+
+**Access**: Available via the `participant_events` field of the [bot details endpoint](/docs/api-v2/reference/bots/getBotDetails). Returns `null` if no participant events were captured or if the bot's data has been deleted.
+
+**Signed URL**: Valid for 4 hours
 
 ## Additional Response Fields
 

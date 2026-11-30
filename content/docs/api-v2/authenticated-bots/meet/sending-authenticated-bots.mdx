@@ -82,6 +82,12 @@ Each login supports up to **20 concurrent SSO sessions**. The dispatcher:
 
 If every candidate is saturated, the request fails with `MEET_LOGIN_UNAVAILABLE` (or falls back to anonymous). To raise the ceiling, **add more logins** to the pool — capacity scales linearly with the number of active logins.
 
+### One login per meeting
+
+A login joins a given meeting once. Google Meet treats a second join from the same account as another device of the same participant, and removing either one removes both. When you send several authenticated bots to the same meeting, each takes a different login.
+
+If every login you can use already has one of your bots in that meeting, bot creation is refused with `409` (`FST_ERR_MEET_LOGIN_ALREADY_IN_MEETING`), or the bot joins anonymously when `fallback` is `anonymous`. The same login can be in any number of different meetings at once, up to its session capacity.
+
 ## Monitoring pool utilization
 
 ### Configure a utilization alert first (recommended)
@@ -129,6 +135,7 @@ curl https://api.meetingbaas.com/v2/meet-logins/utilization \
 | Error code | Meaning | What to do |
 |------------|---------|------------|
 | `MEET_LOGIN_UNAVAILABLE` | No login slot was available (pool saturated or no matching active login) and `fallback` was `fail`. | Add logins, lower concurrency, or set `fallback: "anonymous"`. Watch utilization. |
+| `FST_ERR_MEET_LOGIN_ALREADY_IN_MEETING` (HTTP 409) | Every login you can use already has one of your bots in this meeting and `fallback` was `fail`. | Add logins to the pool, or set `fallback: "anonymous"`. See [One login per meeting](#one-login-per-meeting). |
 | `MEET_LOGIN_REQUIRED` | The meeting required a signed-in user but the bot could not authenticate. | Ensure `meet_config` is set and the selected login is `active`. |
 | `MEET_LOGIN_FAILED_SAML_REJECTED` | Google rejected the SAML assertion. | Verify the certificate uploaded to Google Admin matches the workspace cert and the SSO profile is configured and assigned. The workspace auto-flips to `invalid`; re-enable after fixing. |
 | `MEET_LOGIN_FAILED_TIMEOUT` | The SSO sign-in did not complete in time. | Confirm the user completed the first-time interactive "Welcome to Workspace" login (done before the SSO profile was assigned) and the account isn't suspended; retry. |

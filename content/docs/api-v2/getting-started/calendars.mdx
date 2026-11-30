@@ -186,6 +186,21 @@ Most applications use the API endpoints for initial reconciliation, as they may 
 
 See the [Webhooks documentation](/docs/api-v2/webhooks) for details on all calendar webhook events and their payloads.
 
+### Renewing a Subscription
+
+Meeting BaaS learns about calendar changes through a push subscription with the calendar provider. Subscriptions expire (after at most 3 days for Microsoft, longer for Google). If calendar webhooks stop arriving for a connection, renew its subscription:
+
+```bash
+curl -X POST "https://api.meetingbaas.com/v2/calendars/CALENDAR-ID/resubscribe" \
+     -H "x-meeting-baas-api-key: YOUR-API-KEY"
+```
+
+A new subscription is created and the old one is cancelled, so you do not receive duplicate webhooks. The response contains the `calendar_id` and a `resubscribed_at` timestamp. The call returns `401` if the OAuth token could not be refreshed and `403` if the calendar provider denied permission. To pull in changes you may have missed, follow it with `POST /v2/calendars/{calendar_id}/sync`.
+
+## Fetching a Single Event
+
+`GET /v2/calendars/{calendar_id}/events/{event_id}` returns one event with its attendees, meeting URL and platform, status (`confirmed`, `cancelled` or `tentative`), and whether a bot is scheduled for it (`bot_scheduled`, and `series_bot_scheduled` for recurring series). Deleted events are returned too: check `deleted_at`. See the [event details reference](/docs/api-v2/reference/calendars/getEventDetails).
+
 ## FAQ
 
 <Accordions type="single">
