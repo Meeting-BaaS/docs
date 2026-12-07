@@ -27,10 +27,11 @@ description: Bot Participant Joined payload structure
     - **`occurred_at`** (string (date-time)) **Required**
       ISO 8601 timestamp when the event was observed by the bot
 
-    - **`participant`** (object) **Required**
-
     - **`participant_event_id`** (string (uuid)) **Required**
       Unique identifier of this participant event — also the id of the matching entry in the participant_events.json artifact
+
+    - **`participant_id`** (string) **Required**
+      Platform participant id (Teams roster device id / MRI) — pseudonymous; display names are deliberately not included for PII
 
     - **`type`** (string) **Required**
       Event kind, mirrors the webhook event name
@@ -51,10 +52,8 @@ description: Bot Participant Joined payload structure
     "bot_id": "examplebot_id",
     "event_id": null,
     "occurred_at": "exampleoccurred_at",
-    "participant": {
-      "id": "exampleid"
-    },
     "participant_event_id": "exampleparticipant_event_id",
+    "participant_id": "exampleparticipant_id",
     "type": "exampletype"
   },
   "event": "exampleevent",
