@@ -184,6 +184,19 @@ _openapi:
 
           Leave null for anonymous Meet joins, Zoom, or Microsoft Teams.
       - content: >-
+          output_media: Show a webpage as the bot's camera. The page's audio is
+          the bot's voice, and the page hears the meeting through its microphone
+          (`getUserMedia`).
+
+
+          The page is shown at 1280x720, 15 fps. Same shape as Recall's
+          `output_media`; only `camera` with `kind: "webpage"` is supported.
+
+
+          Available for Google Meet and Microsoft Teams. Cannot be combined with
+          `bot_image` or `streaming_config.input_url` (streaming output is
+          fine).
+      - content: >-
           recording_mode: The recording mode of the bot.
 
 

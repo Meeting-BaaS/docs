@@ -21,19 +21,26 @@ description: Bot Participant Updated payload structure
     - **`bot_id`** (string (uuid)) **Required**
       The UUID of the bot in the meeting
 
+    - **`camera`** (boolean) **Required**
+      Whether the participant is sending video
+
     - **`event_id`** (string (uuid) | null) **Required**
       The UUID of the calendar event associated with this bot. Null for non-calendar bots
+
+    - **`mic`** (boolean) **Required**
+      Whether the participant is sending audio
 
     - **`occurred_at`** (string (date-time)) **Required**
       ISO 8601 timestamp when the first flip was observed
 
-    - **`participant`** (object) **Required**
-
     - **`participant_event_id`** (string (uuid)) **Required**
       Unique identifier of this participant event — also the id of the matching entry in the participant_events.json artifact
 
-    - **`state`** (object) **Required**
-      Settled media state after coalescing
+    - **`participant_id`** (string) **Required**
+      Platform participant id (Teams roster device id / MRI) — pseudonymous; display names are deliberately not included for PII
+
+    - **`screenshare`** (boolean) **Required**
+      Whether the participant is sharing their screen
 
     - **`type`** (string) **Required**
       Event kind, mirrors the webhook event name
@@ -52,17 +59,13 @@ description: Bot Participant Updated payload structure
 {
   "data": {
     "bot_id": "examplebot_id",
+    "camera": true,
     "event_id": null,
+    "mic": true,
     "occurred_at": "exampleoccurred_at",
-    "participant": {
-      "id": "exampleid"
-    },
     "participant_event_id": "exampleparticipant_event_id",
-    "state": {
-      "camera": true,
-      "mic": true,
-      "screenshare": true
-    },
+    "participant_id": "exampleparticipant_id",
+    "screenshare": true,
     "type": "exampletype"
   },
   "event": "exampleevent",

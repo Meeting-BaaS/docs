@@ -24,13 +24,20 @@ description: Bot Meeting Metadata payload structure
     - **`event_id`** (string (uuid) | null) **Required**
       The UUID of the calendar event associated with this bot. Null for non-calendar bots
 
-    - **`metadata`** (object) **Required**
-
     - **`occurred_at`** (string (date-time)) **Required**
       ISO 8601 timestamp of the first roster snapshot
 
+    - **`participant_count`** (integer) **Required**
+      Humans the event pipeline had seen at its first roster snapshot (may undercount by the first-frame lag; the joined events carry the real attendance)
+
     - **`participant_event_id`** (string (uuid)) **Required**
       Unique identifier of this participant event — also the id of the matching entry in the participant_events.json artifact
+
+    - **`platform`** (string) **Required**
+      Meeting platform, e.g. "microsoft_teams"
+
+    - **`title`** (string | null) **Required**
+      Meeting title when the platform exposes it, else null
 
     - **`type`** (string) **Required**
       Event kind, mirrors the webhook event name
@@ -50,13 +57,11 @@ description: Bot Meeting Metadata payload structure
   "data": {
     "bot_id": "examplebot_id",
     "event_id": null,
-    "metadata": {
-      "participant_count": 0,
-      "platform": "exampleplatform",
-      "title": null
-    },
     "occurred_at": "exampleoccurred_at",
+    "participant_count": 0,
     "participant_event_id": "exampleparticipant_event_id",
+    "platform": "exampleplatform",
+    "title": null,
     "type": "exampletype"
   },
   "event": "exampleevent",
