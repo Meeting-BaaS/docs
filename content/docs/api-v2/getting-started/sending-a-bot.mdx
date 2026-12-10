@@ -178,15 +178,43 @@ To schedule a bot to join at a specific time, use `POST /v2/bots/scheduled`:
   - `no_one_joined_timeout`: Seconds to wait if no one joins (default: 600, min: 120, max: 1800)
   - `silence_timeout`: Once a participant has been identified, no_one_joined_timeout stops and silence_timeout kicks in. When there is continued silence for the seconds provided, the bot leaves the meeting (default: 600, min: 300, max: 3600)
   - `everyone_left_timeout`: Seconds the bot stays once every other participant has left, then it leaves with `ALL_PARTICIPANTS_LEFT` (default: 30, min: 10, max: 1800). Participants listed in `ignored_participant_names` are not counted. The bot starts checking for an empty meeting 5 minutes into the recording.
+  - `bot_detection`: Optional object. Makes the bot leave sooner when every participant still in the call is a bot (for example other notetakers). Omit it or send `null` to keep it off; send `{}` to turn it on with the defaults. Fields:
+    - `activate_after`: Seconds into the recording before the bot may leave because only bots remain (default: 300, min: 60, max: 3600)
+    - `timeout`: Seconds that only bots must remain before the bot leaves with `ALL_PARTICIPANTS_LEFT`. A human coming back resets it (default: 30, min: 10, max: 1800)
+    - `detect_same_account_bots`: `true` to also treat your team's other bots sent to the same meeting as bots, so they don't keep each other in the call (default: `false`)
+    - `participant_names.matches`: Names to treat as bots, e.g. `["notetaker", "note taker", "fireflies", "gong"]` (max 50)
+    - `participant_names.match_mode`: `"word"` (the default and only value). Case-insensitive; every word of the entry must appear in the name as whole words, in order. `gong` matches `Gong Recorder` but not `Gongora Smith`; `fireflies` matches `Fireflies.ai Notetaker`; `note taker` matches `Acme Note-Taker`; `notetaker` does not match `Note Taker` or `Notetakers`
 
 <Callout type="info">
 Zoom bots that join with Zoom credentials (`zoom_config`) use `waiting_room_timeout`, `no_one_joined_timeout` (only when nobody else ever joins) and `everyone_left_timeout`, but not `silence_timeout`. Zoom bots that join without credentials cannot see who is in the meeting, so they ignore `everyone_left_timeout` and leave an empty meeting through `silence_timeout`.
 </Callout>
 
+Example `timeout_config` with bot detection:
+
+```json
+{
+  "timeout_config": {
+    "bot_detection": {
+      "activate_after": 120,
+      "timeout": 30,
+      "detect_same_account_bots": true,
+      "participant_names": {
+        "matches": ["notetaker", "note taker", "fireflies", "gong"],
+        "match_mode": "word"
+      }
+    }
+  }
+}
+```
+
+<Callout type="info">
+`bot_detection` only acts after a human has been seen in the meeting, so a bot never leaves a call it joined before the humans. On Google Meet and Microsoft Teams the call must also stay silent for the whole `timeout`. It works on Google Meet, Microsoft Teams and Zoom bots that join with Zoom credentials (`zoom_config`); Zoom bots without credentials don't support it.
+</Callout>
+
 ### Advanced Options
 
 - `allow_multiple_bots`: `true` (default) to allow multiple bots in the same meeting, `false` to prevent duplicates
-- `ignored_participant_names`: Optional list of participant names to ignore when evaluating auto-leave conditions. Useful when multiple bots may join the same meeting (e.g., sandbox and staging bots) - each bot can then correctly detect when human participants have left instead of staying because it sees the other bot
+- `ignored_participant_names`: **Deprecated**, use `timeout_config.bot_detection.participant_names` instead (still works, not removed yet). Optional list of exact participant names to ignore when evaluating auto-leave conditions. Useful when multiple bots may join the same meeting (e.g., sandbox and staging bots) - each bot can then correctly detect when human participants have left instead of staying because it sees the other bot
 - `entry_message`: Optional message the bot sends when joining
 - `extra`: Optional custom metadata (included in webhooks and callbacks)
 - `streaming_enabled`: Enable audio streaming
