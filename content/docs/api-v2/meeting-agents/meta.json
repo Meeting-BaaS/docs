@@ -2,6 +2,7 @@
     "title": "Meeting Agents",
     "icon": "BotMessageSquare",
     "pages": [
+        "overview",
         "output-media"
     ]
 }
