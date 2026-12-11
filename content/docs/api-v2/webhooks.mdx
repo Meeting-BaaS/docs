@@ -236,7 +236,7 @@ Sent once per bot, shortly after it joins the meeting. It tells you whether the 
 ### Participant events
 
 <Callout type="info">
-Participant events are currently sent for **Microsoft Teams** meetings. Google Meet and Zoom bots do not send them yet.
+Participant events are sent for **Microsoft Teams**, **Google Meet** and **Zoom** meetings. On Zoom they come from bots that join through the Zoom web client. A bot created with a `zoom_config` joins through the Zoom SDK and does not send participant events.
 </Callout>
 
 Four webhooks describe who is in the meeting while it happens, without waiting for the final `participants` list:
@@ -252,7 +252,7 @@ Four webhooks describe who is in the meeting while it happens, without waiting f
 
 - Build a live attendance timeline
 - Detect when a specific participant joins or leaves
-- Track who is sharing their screen or has their camera on
+- Track who is sharing their screen or has their camera or microphone on
 
 **Payload (`bot.participant_joined` / `bot.participant_left`):**
 
@@ -264,9 +264,7 @@ Four webhooks describe who is in the meeting while it happens, without waiting f
     "event_id": null,
     "participant_event_id": "5d0c7c3e-2b1f-4e0a-9c57-0f1f2b6f3a11",
     "type": "joined",
-    "participant": {
-      "id": "b6c1f0de-4a52-4f0e-8d3b-2f9a7c1e5d60"
-    },
+    "participant_id": "2",
     "occurred_at": "2025-01-15T10:30:05Z"
   },
   "extra": {
@@ -285,14 +283,10 @@ Four webhooks describe who is in the meeting while it happens, without waiting f
     "event_id": null,
     "participant_event_id": "a3b1d0e4-6f52-4d8b-8a1c-7c9e5f2b1d33",
     "type": "updated",
-    "participant": {
-      "id": "b6c1f0de-4a52-4f0e-8d3b-2f9a7c1e5d60"
-    },
-    "state": {
-      "mic": true,
-      "camera": false,
-      "screenshare": true
-    },
+    "participant_id": "2",
+    "mic": true,
+    "camera": false,
+    "screenshare": true,
     "occurred_at": "2025-01-15T10:41:12Z"
   },
   "extra": {
@@ -311,11 +305,9 @@ Four webhooks describe who is in the meeting while it happens, without waiting f
     "event_id": null,
     "participant_event_id": "c7e2f9a0-1d34-4b6e-9f08-2a5b7c8d9e44",
     "type": "metadata",
-    "metadata": {
-      "platform": "microsoft_teams",
-      "title": null,
-      "participant_count": 4
-    },
+    "platform": "microsoft_teams",
+    "title": null,
+    "participant_count": 4,
     "occurred_at": "2025-01-15T10:30:04Z"
   },
   "extra": {
@@ -326,15 +318,18 @@ Four webhooks describe who is in the meeting while it happens, without waiting f
 
 **Fields:**
 
+The event fields sit at the top level of `data`, in the same shape as the entries of the [participant events artifact](/docs/api-v2/artifacts#participant-events-artifact).
+
 - `participant_event_id`: Unique identifier of this event. It is also the id of the matching entry in the [participant events artifact](/docs/api-v2/artifacts#participant-events-artifact)
 - `type`: `joined`, `left`, `updated` or `metadata`, mirroring the webhook event name
-- `participant.id`: The platform's identifier for the participant, an opaque string that stays the same for that participant across the events of one meeting. It is pseudonymous: display names are deliberately not included in these events
-- `state` *(`bot.participant_updated` only)*: The participant's media state. `mic` and `camera` say whether the participant is sending audio and video, `screenshare` whether they are sharing their screen
-- `metadata` *(`bot.meeting_metadata` only)*: `platform`, the meeting `title` when the platform exposes it (otherwise `null`), and `participant_count`, the number of participants the bot had seen at that point
+- `participant_id`: An identifier for the participant that stays the same across all of its events in one meeting. It is pseudonymous: display names are deliberately not included in these events
+- `mic`, `camera`, `screenshare` *(`bot.participant_updated` only)*: The participant's media state. `mic` and `camera` say whether the participant is sending audio and video, `screenshare` whether they are sharing their screen
+- `platform`, `title`, `participant_count` *(`bot.meeting_metadata` only)*: `platform` is `microsoft_teams`, `google_meet` or `zoom`. `title` is always `null` for now. `participant_count` is the number of participants the bot had seen at that point
 - `occurred_at`: ISO 8601 timestamp when the event was observed in the meeting
 
 **Notes:**
 
+- On Zoom, `mic` is always `false` for now: the Zoom bot does not detect microphone changes yet.
 - Rapid media changes are grouped per participant: a burst of toggles produces one `bot.participant_updated` event carrying the state the participant settled on, with `occurred_at` set to the first change. A toggle that returns to the previous state within a few seconds produces no event.
 - `participant_count` in `bot.meeting_metadata` can undercount early in a meeting. Use the `bot.participant_joined` events for attendance.
 - Every event is also stored in the [participant events artifact](/docs/api-v2/artifacts#participant-events-artifact), available from the bot details endpoint.

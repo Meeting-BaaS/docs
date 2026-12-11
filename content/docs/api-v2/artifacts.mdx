@@ -16,7 +16,7 @@ When a bot completes recording a meeting, it generates several artifacts that yo
 - **Raw Transcription**: Provider-specific transcription with advanced features
 - **Diarization**: Speaker identification and timing data
 - **Chat Messages**: JSON file containing all chat messages exchanged during the meeting
-- **Participant Events**: JSON file listing participant joins, leaves and media changes during the meeting (Microsoft Teams)
+- **Participant Events**: JSON file listing participant joins, leaves and media changes during the meeting (Microsoft Teams, Google Meet and Zoom)
 
 All artifacts are accessed via presigned URLs provided in bot details responses and webhook payloads.
 
@@ -383,16 +383,16 @@ The participant events artifact is the timeline of who joined and left the meeti
 
 **Format**: JSON file containing an array of events in the order they were observed
 
-**When Available**: Microsoft Teams meetings in which the bot observed at least one participant event. For Google Meet and Zoom bots, and for meetings where no event was captured, this artifact is not generated.
+**When Available**: Meetings on Microsoft Teams, Google Meet and Zoom in which the bot observed at least one participant event. On Zoom, only bots that join through the Zoom web client produce it. For meetings where no event was captured, this artifact is not generated.
 
 **Each entry includes**:
 
 - `participant_event_id`: Unique identifier of the event. It matches the `participant_event_id` of the webhook sent for the same event, so you can reconcile webhooks you received with the complete list
 - `type`: `joined`, `left`, `updated` or `metadata`
 - `occurred_at`: ISO 8601 timestamp when the event was observed in the meeting
-- The details for that event type: the participant's pseudonymous id for `joined`, `left` and `updated`, the microphone, camera and screen sharing state for `updated`, and the platform, title and participant count for `metadata`
+- The details for that event type: the participant's id (`participant_id`) for `joined`, `left` and `updated`, the microphone, camera and screen sharing state for `updated`, and the platform, title and participant count for `metadata`
 
-Participant display names are deliberately not included. To map events to people, use the `participants` array of the bot details response.
+Participant display names are deliberately not included: each participant appears in the events only through its `participant_id`.
 
 **Use Cases**:
 
