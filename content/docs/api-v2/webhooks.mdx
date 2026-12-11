@@ -322,14 +322,14 @@ The event fields sit at the top level of `data`, in the same shape as the entrie
 
 - `participant_event_id`: Unique identifier of this event. It is also the id of the matching entry in the [participant events artifact](/docs/api-v2/artifacts#participant-events-artifact)
 - `type`: `joined`, `left`, `updated` or `metadata`, mirroring the webhook event name
-- `participant_id`: An identifier for the participant that stays the same across all of its events in one meeting. It is pseudonymous: display names are deliberately not included in these events
+- `participant_id`: An identifier for the participant that stays the same across all of its events in one meeting, including after leaving and rejoining. It is the `id` of that participant in the `participants` list returned by the [bot details endpoint](/docs/api-v2/reference/bots/getBotDetails), so events can be mapped to people without display names being included in these events
 - `mic`, `camera`, `screenshare` *(`bot.participant_updated` only)*: The participant's media state. `mic` and `camera` say whether the participant is sending audio and video, `screenshare` whether they are sharing their screen
-- `platform`, `title`, `participant_count` *(`bot.meeting_metadata` only)*: `platform` is `microsoft_teams`, `google_meet` or `zoom`. `title` is always `null` for now. `participant_count` is the number of participants the bot had seen at that point
+- `platform`, `title`, `participant_count` *(`bot.meeting_metadata` only)*: `platform` is `microsoft_teams`, `google_meet` or `zoom`. `title` is always `null` for now. `participant_count` is the number of participants, not counting the bot, that the bot had seen at that point
 - `occurred_at`: ISO 8601 timestamp when the event was observed in the meeting
 
 **Notes:**
 
-- On Zoom, `mic` is always `false` for now: the Zoom bot does not detect microphone changes yet.
+- The bot itself never appears in participant events.
 - Rapid media changes are grouped per participant: a burst of toggles produces one `bot.participant_updated` event carrying the state the participant settled on, with `occurred_at` set to the first change. A toggle that returns to the previous state within a few seconds produces no event.
 - `participant_count` in `bot.meeting_metadata` can undercount early in a meeting. Use the `bot.participant_joined` events for attendance.
 - Every event is also stored in the [participant events artifact](/docs/api-v2/artifacts#participant-events-artifact), available from the bot details endpoint.
