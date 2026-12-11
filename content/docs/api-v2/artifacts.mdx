@@ -392,7 +392,7 @@ The participant events artifact is the timeline of who joined and left the meeti
 - `occurred_at`: ISO 8601 timestamp when the event was observed in the meeting
 - The details for that event type: the participant's id (`participant_id`) for `joined`, `left` and `updated`, the microphone, camera and screen sharing state for `updated`, and the platform, title and participant count for `metadata`
 
-Participant display names are deliberately not included: each participant appears in the events only through its `participant_id`.
+Participant display names are deliberately not included. Each event's `participant_id` is the `id` of that participant in the `participants` list of the [bot details response](/docs/api-v2/reference/bots/getBotDetails), which you can use to map events to people.
 
 **Use Cases**:
 
