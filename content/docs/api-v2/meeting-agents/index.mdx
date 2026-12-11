@@ -1,0 +1,74 @@
+---
+title: Meeting Agents
+description: Bots that take part in the meeting, not just record it. Your webpage becomes the bot's face and voice, and it hears everyone in the call
+icon: BotMessageSquare
+---
+
+A regular Meeting BaaS bot sits quietly in the call and records it. A **meeting agent** takes part: participants see it, hear it, and it reacts to what they say.
+
+With Meeting BaaS you build the agent as a **webpage**. You send a bot with the page's URL, and the bot carries your page into the meeting:
+
+- **What your page shows is the bot's camera.** An avatar, a live dashboard, slides, captions: anything you can draw in a browser.
+- **What your page plays is the bot's voice.** An `<audio>` element, Web Audio or a WebRTC stream from your voice AI.
+- **Your page hears the meeting.** The other participants come in through the page's microphone (`getUserMedia`), already allowed, with no prompt to click.
+
+Meeting BaaS takes care of joining the meeting, the camera, the microphone and the recording. You build the page and the intelligence behind it with the tools you already use.
+
+## How it works
+
+<Mermaid chart={`flowchart TD
+    Meeting["Google Meet or Microsoft Teams"]
+    Bot["Meeting BaaS bot"]
+    Page["Your webpage"]
+    Backend["Your backend and AI services"]
+    Meeting -->|participants' audio| Bot
+    Bot -->|"microphone (getUserMedia)"| Page
+    Page -->|screen = camera, sound = voice| Bot
+    Bot -->|video and voice| Meeting
+    Page <-->|your own APIs and WebSockets| Backend
+`} />
+
+1. **You send a bot** with `output_media` set to your page's URL.
+2. **The bot opens your page** as soon as it starts, while it is still joining, so the page is ready by the time the bot is admitted.
+3. **Once in the meeting**, the bot turns its camera on with your page and unmutes its microphone for your page's sound.
+4. **Your page runs the conversation**: it listens through `getUserMedia`, sends the audio to your speech or voice-agent service, plays the replies and updates what is on screen. No Meeting BaaS API call is needed for any of this.
+5. **When the bot leaves**, your page is closed.
+
+Everything else a bot does keeps working: recording, transcription, webhooks and [streaming the meeting audio](/docs/api-v2/streaming) to your server.
+
+## What you can build
+
+- **AI assistants with a face.** A voice agent with an animated avatar that answers questions in the call.
+- **Live presenters.** Dashboards, slides, real-time captions or translations that the bot shows while the meeting goes on.
+- **Interactive experiences.** Quizzes, demos or onboarding flows that react to what participants say.
+
+## Where it works
+
+| Google Meet | Microsoft Teams | Zoom |
+|---|---|---|
+| Yes | Yes | Not supported |
+
+## Choosing an approach
+
+Meeting BaaS gives you three ways to make a bot talk. Pick the one that matches where your agent runs.
+
+| | Output media | Streaming (`input_url`) | [Speaking Bots](/docs/speaking-bots) |
+|---|---|---|---|
+| Your agent is | A webpage you host | A server that sends audio over a WebSocket | A persona you describe; we host the voice pipeline |
+| The bot shows | Your page, live | Its `bot_image` | The persona's avatar |
+| The bot hears the meeting through | The page's microphone (`getUserMedia`) | A WebSocket (`output_url`) | Handled for you |
+| Best for | Agents with visuals, or voice agents that already run in a browser | Audio-only agents running on your server | A talking bot from a single request |
+
+## Get started
+
+<Cards>
+  <Card title="Output Media" href="/docs/api-v2/meeting-agents/output-media">
+    Send a bot that shows your webpage as its camera and voice: the request, what your page gets, how to build and test it.
+  </Card>
+</Cards>
+
+## Related resources
+
+- [Sending a bot](/docs/api-v2/getting-started/sending-a-bot): every bot creation parameter
+- [Streaming](/docs/api-v2/streaming): receive the meeting audio or transcripts on your server
+- [Create a bot](/docs/api-v2/reference/bots/createBot): the API reference for `output_media`
