@@ -147,6 +147,23 @@ _openapi:
           Example: "https://zoom.us/j/123456789" or
           "https://meet.google.com/abc-defg-hij"
       - content: >-
+          output_media: Show a webpage as the bot's camera. The page's audio is
+          the bot's voice, and the page hears the meeting through its microphone
+          (`getUserMedia`).
+
+
+          The page is shown at 1280x720, 15 fps. Only `camera` with `kind:
+          "webpage"` is supported.
+
+
+          Available for Google Meet and Microsoft Teams. Cannot be combined with
+          `bot_image` or `streaming_config.input_url` (streaming output is
+          fine).
+
+
+          See the [Output Media
+          guide](https://docs.meetingbaas.com/api-v2/meeting-agents/output-media).
+      - content: >-
           recording_mode: The recording mode of the bot.
 
 

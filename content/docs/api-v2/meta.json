@@ -17,6 +17,7 @@
     "alerts",
     "transcription",
     "streaming",
+    "meeting-agents",
     "artifacts",
     "batch-operations",
     "deduplication-rate-limiting",

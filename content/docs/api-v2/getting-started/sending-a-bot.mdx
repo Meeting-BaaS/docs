@@ -153,10 +153,12 @@ To schedule a bot to join at a specific time, use `POST /v2/bots/scheduled`:
 
 ### Bot Appearance
 
-- `bot_image`: Optional. HTTPS URL to the bot's avatar image (JPEG, PNG or WebP), or an array of up to 5 URLs to show several images
+- `bot_image`: Optional. HTTPS URL to the bot's avatar image (JPEG, PNG or WebP), or an array of up to 5 URLs to show several images. Cannot be combined with `output_media`
 - `bot_image_config`: Optional. Controls how several images are shown. Only relevant when `bot_image` is an array:
   - `loop_mode`: `"auto"` (default) cycles through the images. `"bot_status"` shows the first image when the bot joins, the second when recording starts and the third while recording is paused. Only the first three images are used in this mode, and without a third image the bot keeps the recording image during a pause
   - `image_duration`: Seconds each image is shown in `"auto"` mode (default: 30, min: 10, max: 120)
+
+- `output_media`: Optional. Shows a webpage as the bot's camera; the page's audio is the bot's voice and the page hears the meeting. Google Meet and Microsoft Teams only. See [Output Media](/docs/api-v2/meeting-agents/output-media)
 
 ### Transcription
 

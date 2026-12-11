@@ -49,6 +49,10 @@ To enable streaming, include `streaming_enabled` and `streaming_config` in your 
   In `audio` mode, provide `output_url` to receive meeting audio, `input_url` to send audio into the meeting, or both for bidirectional streaming - set either to `null` if you only need one direction. In `transcription` mode, `output_url` is required (bot creation fails without it) and receives JSON transcript messages instead of raw audio.
 </Callout>
 
+<Callout type="info">
+  `input_url` cannot be used with [output media](/docs/api-v2/meeting-agents/output-media): there the webpage is the bot's voice. Receiving meeting audio with `output_url` still works alongside output media.
+</Callout>
+
 ## Streaming Modes
 
 ### Output Only (Receive Meeting Audio)
