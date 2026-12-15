@@ -203,7 +203,8 @@ When the humans leave a meeting but other notetakers stay, a bot normally waits 
       "timeout": 30,
       "detect_same_account_bots": true,
       "participant_names": {
-        "matches": ["fireflies", "otter", "note taker"]
+        "matches": ["fireflies", "otter", "note taker"],
+        "match_mode": "word"
       }
     }
   }
@@ -214,6 +215,7 @@ When the humans leave a meeting but other notetakers stay, a bot normally waits 
 - `timeout`: Seconds that only bots must remain before the bot leaves (default: 30, min: 10, max: 1800). A human joining resets it
 - `detect_same_account_bots`: Treat your team's other bots in the same meeting as bots (default: `false`)
 - `participant_names.matches`: Up to 50 names or keywords that mark a participant as a bot, for example other notetakers. Matching is case-insensitive and on whole words: `gong` matches `Gong Recorder` but not `Gongora Smith`, and `notetaker` does not match `Note Taker`
+- `participant_names.match_mode`: How names are matched. `"word"` (the default and only value): case-insensitive. Names are split into words at anything that isn't a letter or digit, and every word of the entry must appear in the name as whole words, in order and next to each other
 
 With the example above, if the last human leaves 10 minutes into the call, the bot leaves about 30 seconds later.
 
