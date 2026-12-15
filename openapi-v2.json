@@ -1601,6 +1601,762 @@
         ],
         "type": "object"
       },
+      "BotWebhookMeetingMetadata": {
+        "$id": "#/components/schemas/BotWebhookMeetingMetadata",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "additionalProperties": false,
+            "properties": {
+              "bot_id": {
+                "description": "The UUID of the bot in the meeting",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "event_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The UUID of the calendar event associated with this bot. Null for non-calendar bots"
+              },
+              "occurred_at": {
+                "description": "ISO 8601 timestamp of the first roster snapshot",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                "type": "string"
+              },
+              "participant_count": {
+                "description": "Humans the event pipeline had seen at its first roster snapshot (may undercount by the first-frame lag; the joined events carry the real attendance)",
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "participant_event_id": {
+                "description": "Unique identifier of this participant event — also the id of the matching entry in the participant_events.json artifact",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "platform": {
+                "description": "Meeting platform, e.g. \"microsoft_teams\"",
+                "type": "string"
+              },
+              "title": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Meeting title when the platform exposes it, else null"
+              },
+              "type": {
+                "const": "metadata",
+                "description": "Event kind, mirrors the webhook event name",
+                "type": "string"
+              }
+            },
+            "required": [
+              "bot_id",
+              "event_id",
+              "participant_event_id",
+              "type",
+              "platform",
+              "title",
+              "participant_count",
+              "occurred_at"
+            ],
+            "type": "object"
+          },
+          "event": {
+            "const": "bot.meeting_metadata",
+            "description": "The webhook event type",
+            "type": "string"
+          },
+          "extra": {
+            "anyOf": [
+              {
+                "additionalProperties": {},
+                "propertyNames": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Additional metadata provided when creating the bot. This is user-defined data that can be used for correlation or tracking"
+          }
+        },
+        "required": [
+          "event",
+          "data",
+          "extra"
+        ],
+        "type": "object"
+      },
+      "BotWebhookMeetingMetadataInput": {
+        "$id": "#/components/schemas/BotWebhookMeetingMetadataInput",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "data": {
+            "properties": {
+              "bot_id": {
+                "description": "The UUID of the bot in the meeting",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "event_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The UUID of the calendar event associated with this bot. Null for non-calendar bots"
+              },
+              "occurred_at": {
+                "description": "ISO 8601 timestamp of the first roster snapshot",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                "type": "string"
+              },
+              "participant_count": {
+                "description": "Humans the event pipeline had seen at its first roster snapshot (may undercount by the first-frame lag; the joined events carry the real attendance)",
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "participant_event_id": {
+                "description": "Unique identifier of this participant event — also the id of the matching entry in the participant_events.json artifact",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "platform": {
+                "description": "Meeting platform, e.g. \"microsoft_teams\"",
+                "type": "string"
+              },
+              "title": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Meeting title when the platform exposes it, else null"
+              },
+              "type": {
+                "const": "metadata",
+                "description": "Event kind, mirrors the webhook event name",
+                "type": "string"
+              }
+            },
+            "required": [
+              "bot_id",
+              "event_id",
+              "participant_event_id",
+              "type",
+              "platform",
+              "title",
+              "participant_count",
+              "occurred_at"
+            ],
+            "type": "object"
+          },
+          "event": {
+            "const": "bot.meeting_metadata",
+            "description": "The webhook event type",
+            "type": "string"
+          },
+          "extra": {
+            "anyOf": [
+              {
+                "additionalProperties": {},
+                "propertyNames": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Additional metadata provided when creating the bot. This is user-defined data that can be used for correlation or tracking"
+          }
+        },
+        "required": [
+          "event",
+          "data",
+          "extra"
+        ],
+        "type": "object"
+      },
+      "BotWebhookParticipantJoined": {
+        "$id": "#/components/schemas/BotWebhookParticipantJoined",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "additionalProperties": false,
+            "properties": {
+              "bot_id": {
+                "description": "The UUID of the bot in the meeting",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "event_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The UUID of the calendar event associated with this bot. Null for non-calendar bots"
+              },
+              "occurred_at": {
+                "description": "ISO 8601 timestamp when the event was observed by the bot",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                "type": "string"
+              },
+              "participant_event_id": {
+                "description": "Unique identifier of this participant event — also the id of the matching entry in the participant_events.json artifact",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "participant_id": {
+                "description": "Platform participant id (Teams roster device id / MRI) — pseudonymous; display names are deliberately not included for PII",
+                "type": "string"
+              },
+              "type": {
+                "const": "joined",
+                "description": "Event kind, mirrors the webhook event name",
+                "type": "string"
+              }
+            },
+            "required": [
+              "bot_id",
+              "event_id",
+              "participant_event_id",
+              "type",
+              "participant_id",
+              "occurred_at"
+            ],
+            "type": "object"
+          },
+          "event": {
+            "const": "bot.participant_joined",
+            "description": "The webhook event type",
+            "type": "string"
+          },
+          "extra": {
+            "anyOf": [
+              {
+                "additionalProperties": {},
+                "propertyNames": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Additional metadata provided when creating the bot. This is user-defined data that can be used for correlation or tracking"
+          }
+        },
+        "required": [
+          "event",
+          "data",
+          "extra"
+        ],
+        "type": "object"
+      },
+      "BotWebhookParticipantJoinedInput": {
+        "$id": "#/components/schemas/BotWebhookParticipantJoinedInput",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "data": {
+            "properties": {
+              "bot_id": {
+                "description": "The UUID of the bot in the meeting",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "event_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The UUID of the calendar event associated with this bot. Null for non-calendar bots"
+              },
+              "occurred_at": {
+                "description": "ISO 8601 timestamp when the event was observed by the bot",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                "type": "string"
+              },
+              "participant_event_id": {
+                "description": "Unique identifier of this participant event — also the id of the matching entry in the participant_events.json artifact",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "participant_id": {
+                "description": "Platform participant id (Teams roster device id / MRI) — pseudonymous; display names are deliberately not included for PII",
+                "type": "string"
+              },
+              "type": {
+                "const": "joined",
+                "description": "Event kind, mirrors the webhook event name",
+                "type": "string"
+              }
+            },
+            "required": [
+              "bot_id",
+              "event_id",
+              "participant_event_id",
+              "type",
+              "participant_id",
+              "occurred_at"
+            ],
+            "type": "object"
+          },
+          "event": {
+            "const": "bot.participant_joined",
+            "description": "The webhook event type",
+            "type": "string"
+          },
+          "extra": {
+            "anyOf": [
+              {
+                "additionalProperties": {},
+                "propertyNames": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Additional metadata provided when creating the bot. This is user-defined data that can be used for correlation or tracking"
+          }
+        },
+        "required": [
+          "event",
+          "data",
+          "extra"
+        ],
+        "type": "object"
+      },
+      "BotWebhookParticipantLeft": {
+        "$id": "#/components/schemas/BotWebhookParticipantLeft",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "additionalProperties": false,
+            "properties": {
+              "bot_id": {
+                "description": "The UUID of the bot in the meeting",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "event_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The UUID of the calendar event associated with this bot. Null for non-calendar bots"
+              },
+              "occurred_at": {
+                "description": "ISO 8601 timestamp when the event was observed by the bot",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                "type": "string"
+              },
+              "participant_event_id": {
+                "description": "Unique identifier of this participant event — also the id of the matching entry in the participant_events.json artifact",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "participant_id": {
+                "description": "Platform participant id (Teams roster device id / MRI) — pseudonymous; display names are deliberately not included for PII",
+                "type": "string"
+              },
+              "type": {
+                "const": "left",
+                "description": "Event kind, mirrors the webhook event name",
+                "type": "string"
+              }
+            },
+            "required": [
+              "bot_id",
+              "event_id",
+              "participant_event_id",
+              "type",
+              "participant_id",
+              "occurred_at"
+            ],
+            "type": "object"
+          },
+          "event": {
+            "const": "bot.participant_left",
+            "description": "The webhook event type",
+            "type": "string"
+          },
+          "extra": {
+            "anyOf": [
+              {
+                "additionalProperties": {},
+                "propertyNames": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Additional metadata provided when creating the bot. This is user-defined data that can be used for correlation or tracking"
+          }
+        },
+        "required": [
+          "event",
+          "data",
+          "extra"
+        ],
+        "type": "object"
+      },
+      "BotWebhookParticipantLeftInput": {
+        "$id": "#/components/schemas/BotWebhookParticipantLeftInput",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "data": {
+            "properties": {
+              "bot_id": {
+                "description": "The UUID of the bot in the meeting",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "event_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The UUID of the calendar event associated with this bot. Null for non-calendar bots"
+              },
+              "occurred_at": {
+                "description": "ISO 8601 timestamp when the event was observed by the bot",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                "type": "string"
+              },
+              "participant_event_id": {
+                "description": "Unique identifier of this participant event — also the id of the matching entry in the participant_events.json artifact",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "participant_id": {
+                "description": "Platform participant id (Teams roster device id / MRI) — pseudonymous; display names are deliberately not included for PII",
+                "type": "string"
+              },
+              "type": {
+                "const": "left",
+                "description": "Event kind, mirrors the webhook event name",
+                "type": "string"
+              }
+            },
+            "required": [
+              "bot_id",
+              "event_id",
+              "participant_event_id",
+              "type",
+              "participant_id",
+              "occurred_at"
+            ],
+            "type": "object"
+          },
+          "event": {
+            "const": "bot.participant_left",
+            "description": "The webhook event type",
+            "type": "string"
+          },
+          "extra": {
+            "anyOf": [
+              {
+                "additionalProperties": {},
+                "propertyNames": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Additional metadata provided when creating the bot. This is user-defined data that can be used for correlation or tracking"
+          }
+        },
+        "required": [
+          "event",
+          "data",
+          "extra"
+        ],
+        "type": "object"
+      },
+      "BotWebhookParticipantUpdated": {
+        "$id": "#/components/schemas/BotWebhookParticipantUpdated",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "additionalProperties": false,
+            "properties": {
+              "bot_id": {
+                "description": "The UUID of the bot in the meeting",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "camera": {
+                "description": "Whether the participant is sending video",
+                "type": "boolean"
+              },
+              "event_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The UUID of the calendar event associated with this bot. Null for non-calendar bots"
+              },
+              "mic": {
+                "description": "Whether the participant is sending audio",
+                "type": "boolean"
+              },
+              "occurred_at": {
+                "description": "ISO 8601 timestamp when the first flip was observed",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                "type": "string"
+              },
+              "participant_event_id": {
+                "description": "Unique identifier of this participant event — also the id of the matching entry in the participant_events.json artifact",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "participant_id": {
+                "description": "Platform participant id (Teams roster device id / MRI) — pseudonymous; display names are deliberately not included for PII",
+                "type": "string"
+              },
+              "screenshare": {
+                "description": "Whether the participant is sharing their screen",
+                "type": "boolean"
+              },
+              "type": {
+                "const": "updated",
+                "description": "Event kind, mirrors the webhook event name",
+                "type": "string"
+              }
+            },
+            "required": [
+              "bot_id",
+              "event_id",
+              "participant_event_id",
+              "type",
+              "participant_id",
+              "mic",
+              "camera",
+              "screenshare",
+              "occurred_at"
+            ],
+            "type": "object"
+          },
+          "event": {
+            "const": "bot.participant_updated",
+            "description": "The webhook event type",
+            "type": "string"
+          },
+          "extra": {
+            "anyOf": [
+              {
+                "additionalProperties": {},
+                "propertyNames": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Additional metadata provided when creating the bot. This is user-defined data that can be used for correlation or tracking"
+          }
+        },
+        "required": [
+          "event",
+          "data",
+          "extra"
+        ],
+        "type": "object"
+      },
+      "BotWebhookParticipantUpdatedInput": {
+        "$id": "#/components/schemas/BotWebhookParticipantUpdatedInput",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "data": {
+            "properties": {
+              "bot_id": {
+                "description": "The UUID of the bot in the meeting",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "camera": {
+                "description": "Whether the participant is sending video",
+                "type": "boolean"
+              },
+              "event_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The UUID of the calendar event associated with this bot. Null for non-calendar bots"
+              },
+              "mic": {
+                "description": "Whether the participant is sending audio",
+                "type": "boolean"
+              },
+              "occurred_at": {
+                "description": "ISO 8601 timestamp when the first flip was observed",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                "type": "string"
+              },
+              "participant_event_id": {
+                "description": "Unique identifier of this participant event — also the id of the matching entry in the participant_events.json artifact",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "participant_id": {
+                "description": "Platform participant id (Teams roster device id / MRI) — pseudonymous; display names are deliberately not included for PII",
+                "type": "string"
+              },
+              "screenshare": {
+                "description": "Whether the participant is sharing their screen",
+                "type": "boolean"
+              },
+              "type": {
+                "const": "updated",
+                "description": "Event kind, mirrors the webhook event name",
+                "type": "string"
+              }
+            },
+            "required": [
+              "bot_id",
+              "event_id",
+              "participant_event_id",
+              "type",
+              "participant_id",
+              "mic",
+              "camera",
+              "screenshare",
+              "occurred_at"
+            ],
+            "type": "object"
+          },
+          "event": {
+            "const": "bot.participant_updated",
+            "description": "The webhook event type",
+            "type": "string"
+          },
+          "extra": {
+            "anyOf": [
+              {
+                "additionalProperties": {},
+                "propertyNames": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Additional metadata provided when creating the bot. This is user-defined data that can be used for correlation or tracking"
+          }
+        },
+        "required": [
+          "event",
+          "data",
+          "extra"
+        ],
+        "type": "object"
+      },
       "BotWebhookStatusChange": {
         "$id": "#/components/schemas/BotWebhookStatusChange",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -4307,7 +5063,8 @@
           },
           "ignored_participant_names": {
             "default": [],
-            "description": "Participant names to ignore when evaluating auto-leave conditions.\n\nThe bot will not count participants whose name exactly matches one of these (case and surrounding spaces ignored) when determining whether to leave a meeting. This is useful when multiple bots may join the same meeting across different environments (e.g., sandbox, staging). For whole-word matching of other notetakers, and to ignore your team's other bots in the same meeting (detect_same_account_bots), use timeout_config.bot_detection.",
+            "deprecated": true,
+            "description": "**Deprecated:** use `timeout_config.bot_detection.participant_names` instead. This field still works and is not being removed yet.\n\nParticipant names to ignore when evaluating auto-leave conditions.\n\nThe bot will not count participants whose name exactly matches one of these (case and surrounding spaces ignored) when determining whether to leave a meeting. This is useful when multiple bots may join the same meeting across different environments (e.g., sandbox, staging). For whole-word matching of other notetakers, and to ignore your team's other bots in the same meeting (detect_same_account_bots), use timeout_config.bot_detection.",
             "example": [
               "Sandbox Bot",
               "Staging Bot"
@@ -4358,7 +5115,7 @@
               }
             ],
             "default": null,
-            "description": "Meet-only configuration for authenticated bots via SAML SSO.\n\n- credential_id: pin a specific login.\n- email_group: pool selector (preferred — takes priority).\n- fallback: 'fail' (default) or 'anonymous' on saturation.\n\nLeave null for anonymous Meet joins, Zoom, or Microsoft Teams.",
+            "description": "Meet-only configuration for authenticated bots via SAML SSO.\n\n- credential_id: pin a specific login.\n- email_group: pool selector (preferred — takes priority).\n- fallback: 'fail' (default) or 'anonymous' on saturation.\n\nA login joins a given meeting once. If every login you can use already has one of your bots in the meeting, the request is refused with 409 (or the bot joins anonymously when fallback is 'anonymous'). The same login can be in any number of different meetings.\n\nLeave null for anonymous Meet joins, Zoom, or Microsoft Teams.",
             "example": null
           },
           "meeting_url": {
@@ -4366,6 +5123,54 @@
             "example": "",
             "format": "uri",
             "type": "string"
+          },
+          "output_media": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "camera": {
+                    "description": "The bot's camera.",
+                    "properties": {
+                      "config": {
+                        "properties": {
+                          "url": {
+                            "description": "The page to show. It loads before the bot is admitted and runs until the bot leaves. Put any token the page needs in the URL.",
+                            "format": "uri",
+                            "maxLength": 4096,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "url"
+                        ],
+                        "type": "object"
+                      },
+                      "kind": {
+                        "const": "webpage",
+                        "description": "What the camera shows. Only `webpage` is supported.",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "config"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "camera"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).\n\nThe page is shown at 1280x720, 15 fps. Only `camera` with `kind: \"webpage\"` is supported.\n\nAvailable for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine).\n\nSee the [Output Media guide](https://docs.meetingbaas.com/api-v2/meeting-agents/output-media).",
+            "example": null
           },
           "recording_mode": {
             "default": "speaker_view",
@@ -4611,7 +5416,29 @@
               "silence_timeout": 600,
               "waiting_room_timeout": 600
             },
-            "description": "Configuration for automatic meeting exit behavior. For Google Meet and Microsoft Teams, the bot uses waiting_room_timeout to wait in the waiting room, then no_one_joined_timeout to wait for participants when first joining the meeting, and finally switches to silence_timeout monitoring once participants are detected. The bot leaves everyone_left_timeout seconds after every other participant has left. Zoom bots that join with Zoom credentials use waiting_room_timeout, no_one_joined_timeout (when nobody else joins) and everyone_left_timeout; browser-based Zoom bots also use silence_timeout. Optional max_recording_duration sets a hard cap on total recording time (up to 12 hours).",
+            "description": "Configuration for automatic meeting exit behavior. For Google Meet and Microsoft Teams, the bot uses waiting_room_timeout to wait in the waiting room, then no_one_joined_timeout to wait for participants when first joining the meeting, and finally switches to silence_timeout monitoring once participants are detected. The bot leaves everyone_left_timeout seconds after every other participant has left. Zoom bots that join with Zoom credentials use waiting_room_timeout, no_one_joined_timeout (when nobody else joins) and everyone_left_timeout; browser-based Zoom bots also use silence_timeout. Optional max_recording_duration sets a hard cap on total recording time (up to 12 hours). Optional bot_detection leaves sooner when every remaining participant is a bot.",
+            "example": {
+              "bot_detection": {
+                "activate_after": 120,
+                "detect_same_account_bots": true,
+                "participant_names": {
+                  "match_mode": "word",
+                  "matches": [
+                    "notetaker",
+                    "note taker",
+                    "fireflies",
+                    "gong"
+                  ]
+                },
+                "timeout": 30
+              },
+              "everyone_left_timeout": 30,
+              "grace_period": 0,
+              "max_recording_duration": null,
+              "no_one_joined_timeout": 600,
+              "silence_timeout": 600,
+              "waiting_room_timeout": 600
+            },
             "properties": {
               "bot_detection": {
                 "anyOf": [
@@ -4626,7 +5453,7 @@
                       },
                       "detect_same_account_bots": {
                         "default": false,
-                        "description": "Treat other bots from your team sent to the same meeting URL as bots, so they do not keep this bot in the call. Off by default.\n\nThe list is taken when this bot is sent, so it covers your bots sent before it. A bot sent later is covered from its side: if it also has detect_same_account_bots enabled, it leaves first, and this bot is then alone and leaves too.\n\nDefault: false",
+                        "description": "Treat other bots from your team sent to the same meeting as bots, so they do not keep this bot in the call. Off by default.\n\nThe same meeting means the same meeting even when the link text differs: query strings, Zoom host or passcode variants, and Teams link forms (path or after `#`, personal `/meet/` links) still count.\n\nThe list is taken when this bot is sent, so it covers your bots sent before it. A bot sent later is covered from its side: if it also has detect_same_account_bots enabled, it leaves first, and this bot is then alone and leaves too.\n\nDefault: false",
                         "type": "boolean"
                       },
                       "participant_names": {
@@ -4637,7 +5464,7 @@
                         "properties": {
                           "match_mode": {
                             "default": "word",
-                            "description": "How matches are compared to participant names. Only `word` is supported: case-insensitive whole words, in order, where anything that is not a letter or digit separates words. `gong` matches `Gong Recorder`, not `Gongora`; `fireflies` matches `Fireflies.ai Notetaker`; `note taker` matches `Note-Taker`.",
+                            "description": "How `matches` are compared to participant names. Only `word` is supported (the default).\n\n`word` rules:\n- Case-insensitive.\n- Names are split into words at anything that is not a letter or a digit: spaces, `.`, `-`, `'`, `_`, brackets.\n- Every word of the entry must appear in the name as a whole word, in the same order and next to each other. Parts of words do not match, and neither do plurals.\n\n| Entry | Participant name | Match |\n|---|---|---|\n| `gong` | `Gong Recorder` | yes |\n| `gong` | `Gongora Smith` | no (part of a word) |\n| `fireflies` | `Fireflies.ai Notetaker` | yes (`.` separates words) |\n| `note taker` | `Acme Note-Taker` | yes |\n| `notetaker` | `Note Taker` | no (one word vs two) |\n| `notetaker` | `Notetakers` | no (plural) |\n| `Marie's Assistant` | `Marie's Assistant` | yes |",
                             "enum": [
                               "word"
                             ],
@@ -4645,7 +5472,7 @@
                           },
                           "matches": {
                             "default": [],
-                            "description": "Names or keywords that mark a participant as a bot. Up to 50, each 1–200 characters, containing at least one letter or digit (any script) and no NUL character.",
+                            "description": "Names or keywords that mark a participant as a bot, for example other notetakers (`fireflies`, `otter`, `gong`, `notetaker`) or a specific bot name (`Marie's Assistant`). Matched by `match_mode` (whole words, see below).\n\nTips:\n- Add the spellings you see in real calls: `notetaker` and `note taker` are different words (`notetaker` does not match `Note Taker`).\n- Prefer brand names and specific phrases over short common words, which can also be a person's name (`gong` matches a participant called `Li Gong`).\n- You do not need to list your own team's bots in the same meeting: use `detect_same_account_bots`.\n\nLimits: up to 50 entries, each 1–200 characters, with at least one letter or digit (any script) and no NUL character.",
                             "items": {
                               "maxLength": 200,
                               "minLength": 1,
@@ -4672,7 +5499,7 @@
                   }
                 ],
                 "default": null,
-                "description": "Leave sooner when every other participant is a bot. Once a human has been in the call and activate_after seconds of recording have passed, if every remaining participant is a matched bot (participant_names, ignored_participant_names, or, with detect_same_account_bots, another bot from your team) the bot leaves after timeout seconds. On Google Meet and Microsoft Teams the call must also be silent. Applies to Google Meet, Microsoft Teams and Zoom bots that join with Zoom credentials.\n\nOmitted (null): off. Only ignored_participant_names is ignored, with the default 5-minute start delay (Google Meet and Microsoft Teams) and everyone_left_timeout.",
+                "description": "Leave sooner when every other participant is a bot, instead of waiting for `silence_timeout`.\n\nHow it works:\n1. A human must have been in the call first. Before that, `no_one_joined_timeout` applies (other notetakers often join before people do).\n2. `activate_after` seconds after recording starts, the bot starts checking.\n3. If every other participant is a bot, it waits `timeout` seconds. A bot is a participant matching `participant_names`, a name in `ignored_participant_names`, or, with `detect_same_account_bots`, another bot from your team in the same meeting. On Google Meet and Microsoft Teams the call must also stay silent during that time.\n4. If that is still true, the bot leaves. A human joining resets the wait (on Google Meet and Microsoft Teams, so does anyone speaking).\n\nExample: `activate_after: 120`, `timeout: 30`. If the last human leaves 10 minutes into the call, the bot leaves about 30 seconds later (on Google Meet and Microsoft Teams, as long as the call stays silent).\n\nApplies to Google Meet, Microsoft Teams and Zoom bots that join with Zoom credentials. Zoom bots without Zoom credentials (browser-based) are not supported yet and still leave through `silence_timeout`.\n\nOmitted or `null`: off. The current behaviour is unchanged: names in `ignored_participant_names` still do not count, and after everyone else leaves the bot waits for the default 5-minute start delay (Google Meet and Microsoft Teams), then `everyone_left_timeout`.\n\n`{}` is on, with the defaults: `activate_after` 300, `timeout` 30, no `participant_names`, `detect_same_account_bots` off. Names in `ignored_participant_names` then also use this object's timers.\n\nIn every case, the bot does not leave for this reason unless a human has already been in the call.",
                 "example": {
                   "activate_after": 120,
                   "detect_same_account_bots": true,
@@ -5092,7 +5919,8 @@
               },
               "ignored_participant_names": {
                 "default": [],
-                "description": "Participant names to ignore when evaluating auto-leave conditions.\n\nThe bot will not count participants whose name exactly matches one of these (case and surrounding spaces ignored) when determining whether to leave a meeting. This is useful when multiple bots may join the same meeting across different environments (e.g., sandbox, staging). For whole-word matching of other notetakers, and to ignore your team's other bots in the same meeting (detect_same_account_bots), use timeout_config.bot_detection.",
+                "deprecated": true,
+                "description": "**Deprecated:** use `timeout_config.bot_detection.participant_names` instead. This field still works and is not being removed yet.\n\nParticipant names to ignore when evaluating auto-leave conditions.\n\nThe bot will not count participants whose name exactly matches one of these (case and surrounding spaces ignored) when determining whether to leave a meeting. This is useful when multiple bots may join the same meeting across different environments (e.g., sandbox, staging). For whole-word matching of other notetakers, and to ignore your team's other bots in the same meeting (detect_same_account_bots), use timeout_config.bot_detection.",
                 "example": [
                   "Sandbox Bot",
                   "Staging Bot"
@@ -5144,7 +5972,57 @@
                   }
                 ],
                 "default": null,
-                "description": "Meet-only configuration for authenticated bots via SAML SSO.\n\n- credential_id: pin a specific login.\n- email_group: pool selector (preferred — takes priority).\n- fallback: 'fail' (default) or 'anonymous' on saturation.\n\nLeave null for anonymous Meet joins, Zoom, or Microsoft Teams.",
+                "description": "Meet-only configuration for authenticated bots via SAML SSO.\n\n- credential_id: pin a specific login.\n- email_group: pool selector (preferred — takes priority).\n- fallback: 'fail' (default) or 'anonymous' on saturation.\n\nA login joins a given meeting once. If every login you can use already has one of your bots in the meeting, the request is refused with 409 (or the bot joins anonymously when fallback is 'anonymous'). The same login can be in any number of different meetings.\n\nLeave null for anonymous Meet joins, Zoom, or Microsoft Teams.",
+                "example": null
+              },
+              "output_media": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "camera": {
+                        "additionalProperties": false,
+                        "description": "The bot's camera.",
+                        "properties": {
+                          "config": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "url": {
+                                "description": "The page to show. It loads before the bot is admitted and runs until the bot leaves. Put any token the page needs in the URL.",
+                                "format": "uri",
+                                "maxLength": 4096,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "url"
+                            ],
+                            "type": "object"
+                          },
+                          "kind": {
+                            "const": "webpage",
+                            "description": "What the camera shows. Only `webpage` is supported.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "config"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "camera"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).\n\nThe page is shown at 1280x720, 15 fps. Only `camera` with `kind: \"webpage\"` is supported.\n\nAvailable for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine).\n\nSee the [Output Media guide](https://docs.meetingbaas.com/api-v2/meeting-agents/output-media).",
                 "example": null
               },
               "recording_mode": {
@@ -5408,7 +6286,29 @@
                   "silence_timeout": 600,
                   "waiting_room_timeout": 600
                 },
-                "description": "Configuration for automatic meeting exit behavior. For Google Meet and Microsoft Teams, the bot uses waiting_room_timeout to wait in the waiting room, then no_one_joined_timeout to wait for participants when first joining the meeting, and finally switches to silence_timeout monitoring once participants are detected. The bot leaves everyone_left_timeout seconds after every other participant has left. Zoom bots that join with Zoom credentials use waiting_room_timeout, no_one_joined_timeout (when nobody else joins) and everyone_left_timeout; browser-based Zoom bots also use silence_timeout. Optional max_recording_duration sets a hard cap on total recording time (up to 12 hours).",
+                "description": "Configuration for automatic meeting exit behavior. For Google Meet and Microsoft Teams, the bot uses waiting_room_timeout to wait in the waiting room, then no_one_joined_timeout to wait for participants when first joining the meeting, and finally switches to silence_timeout monitoring once participants are detected. The bot leaves everyone_left_timeout seconds after every other participant has left. Zoom bots that join with Zoom credentials use waiting_room_timeout, no_one_joined_timeout (when nobody else joins) and everyone_left_timeout; browser-based Zoom bots also use silence_timeout. Optional max_recording_duration sets a hard cap on total recording time (up to 12 hours). Optional bot_detection leaves sooner when every remaining participant is a bot.",
+                "example": {
+                  "bot_detection": {
+                    "activate_after": 120,
+                    "detect_same_account_bots": true,
+                    "participant_names": {
+                      "match_mode": "word",
+                      "matches": [
+                        "notetaker",
+                        "note taker",
+                        "fireflies",
+                        "gong"
+                      ]
+                    },
+                    "timeout": 30
+                  },
+                  "everyone_left_timeout": 30,
+                  "grace_period": 0,
+                  "max_recording_duration": null,
+                  "no_one_joined_timeout": 600,
+                  "silence_timeout": 600,
+                  "waiting_room_timeout": 600
+                },
                 "properties": {
                   "bot_detection": {
                     "anyOf": [
@@ -5424,7 +6324,7 @@
                           },
                           "detect_same_account_bots": {
                             "default": false,
-                            "description": "Treat other bots from your team sent to the same meeting URL as bots, so they do not keep this bot in the call. Off by default.\n\nThe list is taken when this bot is sent, so it covers your bots sent before it. A bot sent later is covered from its side: if it also has detect_same_account_bots enabled, it leaves first, and this bot is then alone and leaves too.\n\nDefault: false",
+                            "description": "Treat other bots from your team sent to the same meeting as bots, so they do not keep this bot in the call. Off by default.\n\nThe same meeting means the same meeting even when the link text differs: query strings, Zoom host or passcode variants, and Teams link forms (path or after `#`, personal `/meet/` links) still count.\n\nThe list is taken when this bot is sent, so it covers your bots sent before it. A bot sent later is covered from its side: if it also has detect_same_account_bots enabled, it leaves first, and this bot is then alone and leaves too.\n\nDefault: false",
                             "type": "boolean"
                           },
                           "participant_names": {
@@ -5436,7 +6336,7 @@
                             "properties": {
                               "match_mode": {
                                 "default": "word",
-                                "description": "How matches are compared to participant names. Only `word` is supported: case-insensitive whole words, in order, where anything that is not a letter or digit separates words. `gong` matches `Gong Recorder`, not `Gongora`; `fireflies` matches `Fireflies.ai Notetaker`; `note taker` matches `Note-Taker`.",
+                                "description": "How `matches` are compared to participant names. Only `word` is supported (the default).\n\n`word` rules:\n- Case-insensitive.\n- Names are split into words at anything that is not a letter or a digit: spaces, `.`, `-`, `'`, `_`, brackets.\n- Every word of the entry must appear in the name as a whole word, in the same order and next to each other. Parts of words do not match, and neither do plurals.\n\n| Entry | Participant name | Match |\n|---|---|---|\n| `gong` | `Gong Recorder` | yes |\n| `gong` | `Gongora Smith` | no (part of a word) |\n| `fireflies` | `Fireflies.ai Notetaker` | yes (`.` separates words) |\n| `note taker` | `Acme Note-Taker` | yes |\n| `notetaker` | `Note Taker` | no (one word vs two) |\n| `notetaker` | `Notetakers` | no (plural) |\n| `Marie's Assistant` | `Marie's Assistant` | yes |",
                                 "enum": [
                                   "word"
                                 ],
@@ -5444,7 +6344,7 @@
                               },
                               "matches": {
                                 "default": [],
-                                "description": "Names or keywords that mark a participant as a bot. Up to 50, each 1–200 characters, containing at least one letter or digit (any script) and no NUL character.",
+                                "description": "Names or keywords that mark a participant as a bot, for example other notetakers (`fireflies`, `otter`, `gong`, `notetaker`) or a specific bot name (`Marie's Assistant`). Matched by `match_mode` (whole words, see below).\n\nTips:\n- Add the spellings you see in real calls: `notetaker` and `note taker` are different words (`notetaker` does not match `Note Taker`).\n- Prefer brand names and specific phrases over short common words, which can also be a person's name (`gong` matches a participant called `Li Gong`).\n- You do not need to list your own team's bots in the same meeting: use `detect_same_account_bots`.\n\nLimits: up to 50 entries, each 1–200 characters, with at least one letter or digit (any script) and no NUL character.",
                                 "items": {
                                   "maxLength": 200,
                                   "minLength": 1,
@@ -5481,7 +6381,7 @@
                       }
                     ],
                     "default": null,
-                    "description": "Leave sooner when every other participant is a bot. Once a human has been in the call and activate_after seconds of recording have passed, if every remaining participant is a matched bot (participant_names, ignored_participant_names, or, with detect_same_account_bots, another bot from your team) the bot leaves after timeout seconds. On Google Meet and Microsoft Teams the call must also be silent. Applies to Google Meet, Microsoft Teams and Zoom bots that join with Zoom credentials.\n\nOmitted (null): off. Only ignored_participant_names is ignored, with the default 5-minute start delay (Google Meet and Microsoft Teams) and everyone_left_timeout.",
+                    "description": "Leave sooner when every other participant is a bot, instead of waiting for `silence_timeout`.\n\nHow it works:\n1. A human must have been in the call first. Before that, `no_one_joined_timeout` applies (other notetakers often join before people do).\n2. `activate_after` seconds after recording starts, the bot starts checking.\n3. If every other participant is a bot, it waits `timeout` seconds. A bot is a participant matching `participant_names`, a name in `ignored_participant_names`, or, with `detect_same_account_bots`, another bot from your team in the same meeting. On Google Meet and Microsoft Teams the call must also stay silent during that time.\n4. If that is still true, the bot leaves. A human joining resets the wait (on Google Meet and Microsoft Teams, so does anyone speaking).\n\nExample: `activate_after: 120`, `timeout: 30`. If the last human leaves 10 minutes into the call, the bot leaves about 30 seconds later (on Google Meet and Microsoft Teams, as long as the call stays silent).\n\nApplies to Google Meet, Microsoft Teams and Zoom bots that join with Zoom credentials. Zoom bots without Zoom credentials (browser-based) are not supported yet and still leave through `silence_timeout`.\n\nOmitted or `null`: off. The current behaviour is unchanged: names in `ignored_participant_names` still do not count, and after everyone else leaves the bot waits for the default 5-minute start delay (Google Meet and Microsoft Teams), then `everyone_left_timeout`.\n\n`{}` is on, with the defaults: `activate_after` 300, `timeout` 30, no `participant_names`, `detect_same_account_bots` off. Names in `ignored_participant_names` then also use this object's timers.\n\nIn every case, the bot does not leave for this reason unless a human has already been in the call.",
                     "example": {
                       "activate_after": 120,
                       "detect_same_account_bots": true,
@@ -5705,6 +6605,7 @@
               "extra",
               "streaming_enabled",
               "streaming_config",
+              "output_media",
               "transcription_enabled",
               "transcription_config",
               "callback_enabled",
@@ -5894,7 +6795,8 @@
               },
               "ignored_participant_names": {
                 "default": [],
-                "description": "Participant names to ignore when evaluating auto-leave conditions.\n\nThe bot will not count participants whose name exactly matches one of these (case and surrounding spaces ignored) when determining whether to leave a meeting. This is useful when multiple bots may join the same meeting across different environments (e.g., sandbox, staging). For whole-word matching of other notetakers, and to ignore your team's other bots in the same meeting (detect_same_account_bots), use timeout_config.bot_detection.",
+                "deprecated": true,
+                "description": "**Deprecated:** use `timeout_config.bot_detection.participant_names` instead. This field still works and is not being removed yet.\n\nParticipant names to ignore when evaluating auto-leave conditions.\n\nThe bot will not count participants whose name exactly matches one of these (case and surrounding spaces ignored) when determining whether to leave a meeting. This is useful when multiple bots may join the same meeting across different environments (e.g., sandbox, staging). For whole-word matching of other notetakers, and to ignore your team's other bots in the same meeting (detect_same_account_bots), use timeout_config.bot_detection.",
                 "example": [
                   "Sandbox Bot",
                   "Staging Bot"
@@ -5945,7 +6847,55 @@
                   }
                 ],
                 "default": null,
-                "description": "Meet-only configuration for authenticated bots via SAML SSO.\n\n- credential_id: pin a specific login.\n- email_group: pool selector (preferred — takes priority).\n- fallback: 'fail' (default) or 'anonymous' on saturation.\n\nLeave null for anonymous Meet joins, Zoom, or Microsoft Teams.",
+                "description": "Meet-only configuration for authenticated bots via SAML SSO.\n\n- credential_id: pin a specific login.\n- email_group: pool selector (preferred — takes priority).\n- fallback: 'fail' (default) or 'anonymous' on saturation.\n\nA login joins a given meeting once. If every login you can use already has one of your bots in the meeting, the request is refused with 409 (or the bot joins anonymously when fallback is 'anonymous'). The same login can be in any number of different meetings.\n\nLeave null for anonymous Meet joins, Zoom, or Microsoft Teams.",
+                "example": null
+              },
+              "output_media": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "camera": {
+                        "description": "The bot's camera.",
+                        "properties": {
+                          "config": {
+                            "properties": {
+                              "url": {
+                                "description": "The page to show. It loads before the bot is admitted and runs until the bot leaves. Put any token the page needs in the URL.",
+                                "format": "uri",
+                                "maxLength": 4096,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "url"
+                            ],
+                            "type": "object"
+                          },
+                          "kind": {
+                            "const": "webpage",
+                            "description": "What the camera shows. Only `webpage` is supported.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "config"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "camera"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).\n\nThe page is shown at 1280x720, 15 fps. Only `camera` with `kind: \"webpage\"` is supported.\n\nAvailable for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine).\n\nSee the [Output Media guide](https://docs.meetingbaas.com/api-v2/meeting-agents/output-media).",
                 "example": null
               },
               "recording_mode": {
@@ -6192,7 +7142,29 @@
                   "silence_timeout": 600,
                   "waiting_room_timeout": 600
                 },
-                "description": "Configuration for automatic meeting exit behavior. For Google Meet and Microsoft Teams, the bot uses waiting_room_timeout to wait in the waiting room, then no_one_joined_timeout to wait for participants when first joining the meeting, and finally switches to silence_timeout monitoring once participants are detected. The bot leaves everyone_left_timeout seconds after every other participant has left. Zoom bots that join with Zoom credentials use waiting_room_timeout, no_one_joined_timeout (when nobody else joins) and everyone_left_timeout; browser-based Zoom bots also use silence_timeout. Optional max_recording_duration sets a hard cap on total recording time (up to 12 hours).",
+                "description": "Configuration for automatic meeting exit behavior. For Google Meet and Microsoft Teams, the bot uses waiting_room_timeout to wait in the waiting room, then no_one_joined_timeout to wait for participants when first joining the meeting, and finally switches to silence_timeout monitoring once participants are detected. The bot leaves everyone_left_timeout seconds after every other participant has left. Zoom bots that join with Zoom credentials use waiting_room_timeout, no_one_joined_timeout (when nobody else joins) and everyone_left_timeout; browser-based Zoom bots also use silence_timeout. Optional max_recording_duration sets a hard cap on total recording time (up to 12 hours). Optional bot_detection leaves sooner when every remaining participant is a bot.",
+                "example": {
+                  "bot_detection": {
+                    "activate_after": 120,
+                    "detect_same_account_bots": true,
+                    "participant_names": {
+                      "match_mode": "word",
+                      "matches": [
+                        "notetaker",
+                        "note taker",
+                        "fireflies",
+                        "gong"
+                      ]
+                    },
+                    "timeout": 30
+                  },
+                  "everyone_left_timeout": 30,
+                  "grace_period": 0,
+                  "max_recording_duration": null,
+                  "no_one_joined_timeout": 600,
+                  "silence_timeout": 600,
+                  "waiting_room_timeout": 600
+                },
                 "properties": {
                   "bot_detection": {
                     "anyOf": [
@@ -6207,7 +7179,7 @@
                           },
                           "detect_same_account_bots": {
                             "default": false,
-                            "description": "Treat other bots from your team sent to the same meeting URL as bots, so they do not keep this bot in the call. Off by default.\n\nThe list is taken when this bot is sent, so it covers your bots sent before it. A bot sent later is covered from its side: if it also has detect_same_account_bots enabled, it leaves first, and this bot is then alone and leaves too.\n\nDefault: false",
+                            "description": "Treat other bots from your team sent to the same meeting as bots, so they do not keep this bot in the call. Off by default.\n\nThe same meeting means the same meeting even when the link text differs: query strings, Zoom host or passcode variants, and Teams link forms (path or after `#`, personal `/meet/` links) still count.\n\nThe list is taken when this bot is sent, so it covers your bots sent before it. A bot sent later is covered from its side: if it also has detect_same_account_bots enabled, it leaves first, and this bot is then alone and leaves too.\n\nDefault: false",
                             "type": "boolean"
                           },
                           "participant_names": {
@@ -6218,7 +7190,7 @@
                             "properties": {
                               "match_mode": {
                                 "default": "word",
-                                "description": "How matches are compared to participant names. Only `word` is supported: case-insensitive whole words, in order, where anything that is not a letter or digit separates words. `gong` matches `Gong Recorder`, not `Gongora`; `fireflies` matches `Fireflies.ai Notetaker`; `note taker` matches `Note-Taker`.",
+                                "description": "How `matches` are compared to participant names. Only `word` is supported (the default).\n\n`word` rules:\n- Case-insensitive.\n- Names are split into words at anything that is not a letter or a digit: spaces, `.`, `-`, `'`, `_`, brackets.\n- Every word of the entry must appear in the name as a whole word, in the same order and next to each other. Parts of words do not match, and neither do plurals.\n\n| Entry | Participant name | Match |\n|---|---|---|\n| `gong` | `Gong Recorder` | yes |\n| `gong` | `Gongora Smith` | no (part of a word) |\n| `fireflies` | `Fireflies.ai Notetaker` | yes (`.` separates words) |\n| `note taker` | `Acme Note-Taker` | yes |\n| `notetaker` | `Note Taker` | no (one word vs two) |\n| `notetaker` | `Notetakers` | no (plural) |\n| `Marie's Assistant` | `Marie's Assistant` | yes |",
                                 "enum": [
                                   "word"
                                 ],
@@ -6226,7 +7198,7 @@
                               },
                               "matches": {
                                 "default": [],
-                                "description": "Names or keywords that mark a participant as a bot. Up to 50, each 1–200 characters, containing at least one letter or digit (any script) and no NUL character.",
+                                "description": "Names or keywords that mark a participant as a bot, for example other notetakers (`fireflies`, `otter`, `gong`, `notetaker`) or a specific bot name (`Marie's Assistant`). Matched by `match_mode` (whole words, see below).\n\nTips:\n- Add the spellings you see in real calls: `notetaker` and `note taker` are different words (`notetaker` does not match `Note Taker`).\n- Prefer brand names and specific phrases over short common words, which can also be a person's name (`gong` matches a participant called `Li Gong`).\n- You do not need to list your own team's bots in the same meeting: use `detect_same_account_bots`.\n\nLimits: up to 50 entries, each 1–200 characters, with at least one letter or digit (any script) and no NUL character.",
                                 "items": {
                                   "maxLength": 200,
                                   "minLength": 1,
@@ -6253,7 +7225,7 @@
                       }
                     ],
                     "default": null,
-                    "description": "Leave sooner when every other participant is a bot. Once a human has been in the call and activate_after seconds of recording have passed, if every remaining participant is a matched bot (participant_names, ignored_participant_names, or, with detect_same_account_bots, another bot from your team) the bot leaves after timeout seconds. On Google Meet and Microsoft Teams the call must also be silent. Applies to Google Meet, Microsoft Teams and Zoom bots that join with Zoom credentials.\n\nOmitted (null): off. Only ignored_participant_names is ignored, with the default 5-minute start delay (Google Meet and Microsoft Teams) and everyone_left_timeout.",
+                    "description": "Leave sooner when every other participant is a bot, instead of waiting for `silence_timeout`.\n\nHow it works:\n1. A human must have been in the call first. Before that, `no_one_joined_timeout` applies (other notetakers often join before people do).\n2. `activate_after` seconds after recording starts, the bot starts checking.\n3. If every other participant is a bot, it waits `timeout` seconds. A bot is a participant matching `participant_names`, a name in `ignored_participant_names`, or, with `detect_same_account_bots`, another bot from your team in the same meeting. On Google Meet and Microsoft Teams the call must also stay silent during that time.\n4. If that is still true, the bot leaves. A human joining resets the wait (on Google Meet and Microsoft Teams, so does anyone speaking).\n\nExample: `activate_after: 120`, `timeout: 30`. If the last human leaves 10 minutes into the call, the bot leaves about 30 seconds later (on Google Meet and Microsoft Teams, as long as the call stays silent).\n\nApplies to Google Meet, Microsoft Teams and Zoom bots that join with Zoom credentials. Zoom bots without Zoom credentials (browser-based) are not supported yet and still leave through `silence_timeout`.\n\nOmitted or `null`: off. The current behaviour is unchanged: names in `ignored_participant_names` still do not count, and after everyone else leaves the bot waits for the default 5-minute start delay (Google Meet and Microsoft Teams), then `everyone_left_timeout`.\n\n`{}` is on, with the defaults: `activate_after` 300, `timeout` 30, no `participant_names`, `detect_same_account_bots` off. Names in `ignored_participant_names` then also use this object's timers.\n\nIn every case, the bot does not leave for this reason unless a human has already been in the call.",
                     "example": {
                       "activate_after": 120,
                       "detect_same_account_bots": true,
@@ -7620,6 +8592,66 @@
                 "description": "The URL of the meeting, set to \"[deleted]\" once the bot's data has been deleted",
                 "type": "string"
               },
+              "output_media": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "camera": {
+                        "additionalProperties": false,
+                        "description": "The bot's camera.",
+                        "properties": {
+                          "config": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "url": {
+                                "description": "The page to show. It loads before the bot is admitted and runs until the bot leaves. Put any token the page needs in the URL.",
+                                "format": "uri",
+                                "maxLength": 4096,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "url"
+                            ],
+                            "type": "object"
+                          },
+                          "kind": {
+                            "const": "webpage",
+                            "description": "What the camera shows. Only `webpage` is supported.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "config"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "camera"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The webpage shown as the bot's camera, as sent at creation (null if not set)"
+              },
+              "participant_events": {
+                "anyOf": [
+                  {
+                    "format": "uri",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Signed URL to the participant events JSON file (valid for 4 hours, null if not available)"
+              },
               "participants": {
                 "description": "List of participants who joined the meeting with their names and metadata",
                 "items": {
@@ -8205,6 +9237,7 @@
               "raw_transcription",
               "transcription",
               "chat_messages",
+              "participant_events",
               "transcription_ids",
               "transcription_provider",
               "error_code",
@@ -8212,6 +9245,7 @@
               "tokens",
               "provider_usage",
               "extra",
+              "output_media",
               "zoom_config",
               "meet_login_credential_id",
               "teams_login",
@@ -8438,6 +9472,64 @@
                 "description": "The URL of the meeting, set to \"[deleted]\" once the bot's data has been deleted",
                 "type": "string"
               },
+              "output_media": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "camera": {
+                        "description": "The bot's camera.",
+                        "properties": {
+                          "config": {
+                            "properties": {
+                              "url": {
+                                "description": "The page to show. It loads before the bot is admitted and runs until the bot leaves. Put any token the page needs in the URL.",
+                                "format": "uri",
+                                "maxLength": 4096,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "url"
+                            ],
+                            "type": "object"
+                          },
+                          "kind": {
+                            "const": "webpage",
+                            "description": "What the camera shows. Only `webpage` is supported.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "config"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "camera"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The webpage shown as the bot's camera, as sent at creation (null if not set)"
+              },
+              "participant_events": {
+                "anyOf": [
+                  {
+                    "format": "uri",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Signed URL to the participant events JSON file (valid for 4 hours, null if not available)"
+              },
               "participants": {
                 "description": "List of participants who joined the meeting with their names and metadata",
                 "items": {
@@ -9014,6 +10106,7 @@
               "raw_transcription",
               "transcription",
               "chat_messages",
+              "participant_events",
               "transcription_ids",
               "transcription_provider",
               "error_code",
@@ -9021,6 +10114,7 @@
               "tokens",
               "provider_usage",
               "extra",
+              "output_media",
               "zoom_config",
               "meet_login_credential_id",
               "teams_login",
@@ -10364,6 +11458,54 @@
                 "description": "The URL of the meeting",
                 "type": "string"
               },
+              "output_media": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "camera": {
+                        "additionalProperties": false,
+                        "description": "The bot's camera.",
+                        "properties": {
+                          "config": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "url": {
+                                "description": "The page to show. It loads before the bot is admitted and runs until the bot leaves. Put any token the page needs in the URL.",
+                                "format": "uri",
+                                "maxLength": 4096,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "url"
+                            ],
+                            "type": "object"
+                          },
+                          "kind": {
+                            "const": "webpage",
+                            "description": "What the camera shows. Only `webpage` is supported.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "config"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "camera"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The webpage shown as the bot's camera (null if not set)"
+              },
               "recording_mode": {
                 "description": "The recording mode for the bot",
                 "enum": [
@@ -10445,6 +11587,78 @@
               "timeout_config": {
                 "additionalProperties": false,
                 "properties": {
+                  "bot_detection": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "activate_after": {
+                            "default": 300,
+                            "description": "Seconds after recording starts before the bot may leave because only bots remain. Participant lists can be wrong in the first minutes of a call (especially on Microsoft Teams), hence the 60-second minimum.\n\nDefault: 300 (5 minutes)\nMinimum: 60\nMaximum: 3600 (1 hour)",
+                            "maximum": 3600,
+                            "minimum": 60,
+                            "type": "integer"
+                          },
+                          "detect_same_account_bots": {
+                            "default": false,
+                            "description": "Treat other bots from your team sent to the same meeting as bots, so they do not keep this bot in the call. Off by default.\n\nThe same meeting means the same meeting even when the link text differs: query strings, Zoom host or passcode variants, and Teams link forms (path or after `#`, personal `/meet/` links) still count.\n\nThe list is taken when this bot is sent, so it covers your bots sent before it. A bot sent later is covered from its side: if it also has detect_same_account_bots enabled, it leaves first, and this bot is then alone and leaves too.\n\nDefault: false",
+                            "type": "boolean"
+                          },
+                          "participant_names": {
+                            "additionalProperties": false,
+                            "default": {
+                              "match_mode": "word",
+                              "matches": []
+                            },
+                            "properties": {
+                              "match_mode": {
+                                "default": "word",
+                                "description": "How `matches` are compared to participant names. Only `word` is supported (the default).\n\n`word` rules:\n- Case-insensitive.\n- Names are split into words at anything that is not a letter or a digit: spaces, `.`, `-`, `'`, `_`, brackets.\n- Every word of the entry must appear in the name as a whole word, in the same order and next to each other. Parts of words do not match, and neither do plurals.\n\n| Entry | Participant name | Match |\n|---|---|---|\n| `gong` | `Gong Recorder` | yes |\n| `gong` | `Gongora Smith` | no (part of a word) |\n| `fireflies` | `Fireflies.ai Notetaker` | yes (`.` separates words) |\n| `note taker` | `Acme Note-Taker` | yes |\n| `notetaker` | `Note Taker` | no (one word vs two) |\n| `notetaker` | `Notetakers` | no (plural) |\n| `Marie's Assistant` | `Marie's Assistant` | yes |",
+                                "enum": [
+                                  "word"
+                                ],
+                                "type": "string"
+                              },
+                              "matches": {
+                                "default": [],
+                                "description": "Names or keywords that mark a participant as a bot, for example other notetakers (`fireflies`, `otter`, `gong`, `notetaker`) or a specific bot name (`Marie's Assistant`). Matched by `match_mode` (whole words, see below).\n\nTips:\n- Add the spellings you see in real calls: `notetaker` and `note taker` are different words (`notetaker` does not match `Note Taker`).\n- Prefer brand names and specific phrases over short common words, which can also be a person's name (`gong` matches a participant called `Li Gong`).\n- You do not need to list your own team's bots in the same meeting: use `detect_same_account_bots`.\n\nLimits: up to 50 entries, each 1–200 characters, with at least one letter or digit (any script) and no NUL character.",
+                                "items": {
+                                  "maxLength": 200,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "maxItems": 50,
+                                "type": "array"
+                              }
+                            },
+                            "required": [
+                              "matches",
+                              "match_mode"
+                            ],
+                            "type": "object"
+                          },
+                          "timeout": {
+                            "default": 30,
+                            "description": "Seconds that only bots must remain (and, on Google Meet and Microsoft Teams, the call must stay silent) before the bot leaves. A human reappearing resets it.\n\nDefault: 30\nMinimum: 10\nMaximum: 1800 (30 minutes)",
+                            "maximum": 1800,
+                            "minimum": 10,
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "activate_after",
+                          "timeout",
+                          "detect_same_account_bots",
+                          "participant_names"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The bot_detection stored for this bot. Null if it was created without it."
+                  },
                   "max_recording_duration": {
                     "anyOf": [
                       {
@@ -10488,7 +11702,8 @@
                 "required": [
                   "waiting_room_timeout",
                   "no_one_joined_timeout",
-                  "max_recording_duration"
+                  "max_recording_duration",
+                  "bot_detection"
                 ],
                 "type": "object"
               },
@@ -10611,6 +11826,7 @@
               "bot_id",
               "bot_name",
               "bot_image",
+              "output_media",
               "meeting_url",
               "meeting_platform",
               "recording_mode",
@@ -10782,6 +11998,52 @@
                 "description": "The URL of the meeting",
                 "type": "string"
               },
+              "output_media": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "camera": {
+                        "description": "The bot's camera.",
+                        "properties": {
+                          "config": {
+                            "properties": {
+                              "url": {
+                                "description": "The page to show. It loads before the bot is admitted and runs until the bot leaves. Put any token the page needs in the URL.",
+                                "format": "uri",
+                                "maxLength": 4096,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "url"
+                            ],
+                            "type": "object"
+                          },
+                          "kind": {
+                            "const": "webpage",
+                            "description": "What the camera shows. Only `webpage` is supported.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "config"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "camera"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The webpage shown as the bot's camera (null if not set)"
+              },
               "recording_mode": {
                 "description": "The recording mode for the bot",
                 "enum": [
@@ -10861,6 +12123,66 @@
               },
               "timeout_config": {
                 "properties": {
+                  "bot_detection": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "activate_after": {
+                            "default": 300,
+                            "description": "Seconds after recording starts before the bot may leave because only bots remain. Participant lists can be wrong in the first minutes of a call (especially on Microsoft Teams), hence the 60-second minimum.\n\nDefault: 300 (5 minutes)\nMinimum: 60\nMaximum: 3600 (1 hour)",
+                            "maximum": 3600,
+                            "minimum": 60,
+                            "type": "integer"
+                          },
+                          "detect_same_account_bots": {
+                            "default": false,
+                            "description": "Treat other bots from your team sent to the same meeting as bots, so they do not keep this bot in the call. Off by default.\n\nThe same meeting means the same meeting even when the link text differs: query strings, Zoom host or passcode variants, and Teams link forms (path or after `#`, personal `/meet/` links) still count.\n\nThe list is taken when this bot is sent, so it covers your bots sent before it. A bot sent later is covered from its side: if it also has detect_same_account_bots enabled, it leaves first, and this bot is then alone and leaves too.\n\nDefault: false",
+                            "type": "boolean"
+                          },
+                          "participant_names": {
+                            "default": {
+                              "match_mode": "word",
+                              "matches": []
+                            },
+                            "properties": {
+                              "match_mode": {
+                                "default": "word",
+                                "description": "How `matches` are compared to participant names. Only `word` is supported (the default).\n\n`word` rules:\n- Case-insensitive.\n- Names are split into words at anything that is not a letter or a digit: spaces, `.`, `-`, `'`, `_`, brackets.\n- Every word of the entry must appear in the name as a whole word, in the same order and next to each other. Parts of words do not match, and neither do plurals.\n\n| Entry | Participant name | Match |\n|---|---|---|\n| `gong` | `Gong Recorder` | yes |\n| `gong` | `Gongora Smith` | no (part of a word) |\n| `fireflies` | `Fireflies.ai Notetaker` | yes (`.` separates words) |\n| `note taker` | `Acme Note-Taker` | yes |\n| `notetaker` | `Note Taker` | no (one word vs two) |\n| `notetaker` | `Notetakers` | no (plural) |\n| `Marie's Assistant` | `Marie's Assistant` | yes |",
+                                "enum": [
+                                  "word"
+                                ],
+                                "type": "string"
+                              },
+                              "matches": {
+                                "default": [],
+                                "description": "Names or keywords that mark a participant as a bot, for example other notetakers (`fireflies`, `otter`, `gong`, `notetaker`) or a specific bot name (`Marie's Assistant`). Matched by `match_mode` (whole words, see below).\n\nTips:\n- Add the spellings you see in real calls: `notetaker` and `note taker` are different words (`notetaker` does not match `Note Taker`).\n- Prefer brand names and specific phrases over short common words, which can also be a person's name (`gong` matches a participant called `Li Gong`).\n- You do not need to list your own team's bots in the same meeting: use `detect_same_account_bots`.\n\nLimits: up to 50 entries, each 1–200 characters, with at least one letter or digit (any script) and no NUL character.",
+                                "items": {
+                                  "maxLength": 200,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "maxItems": 50,
+                                "type": "array"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "timeout": {
+                            "default": 30,
+                            "description": "Seconds that only bots must remain (and, on Google Meet and Microsoft Teams, the call must stay silent) before the bot leaves. A human reappearing resets it.\n\nDefault: 30\nMinimum: 10\nMaximum: 1800 (30 minutes)",
+                            "maximum": 1800,
+                            "minimum": 10,
+                            "type": "integer"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The bot_detection stored for this bot. Null if it was created without it."
+                  },
                   "max_recording_duration": {
                     "anyOf": [
                       {
@@ -10904,7 +12226,8 @@
                 "required": [
                   "waiting_room_timeout",
                   "no_one_joined_timeout",
-                  "max_recording_duration"
+                  "max_recording_duration",
+                  "bot_detection"
                 ],
                 "type": "object"
               },
@@ -11025,6 +12348,7 @@
               "bot_id",
               "bot_name",
               "bot_image",
+              "output_media",
               "meeting_url",
               "meeting_platform",
               "recording_mode",
@@ -14240,7 +15564,8 @@
               },
               "ignored_participant_names": {
                 "default": [],
-                "description": "Participant names to ignore when evaluating auto-leave conditions.\n\nThe bot will not count participants whose name exactly matches one of these (case and surrounding spaces ignored) when determining whether to leave a meeting. This is useful when multiple bots may join the same meeting across different environments (e.g., sandbox, staging). For whole-word matching of other notetakers, and to ignore your team's other bots in the same meeting (detect_same_account_bots), use timeout_config.bot_detection.",
+                "deprecated": true,
+                "description": "**Deprecated:** use `timeout_config.bot_detection.participant_names` instead. This field still works and is not being removed yet.\n\nParticipant names to ignore when evaluating auto-leave conditions.\n\nThe bot will not count participants whose name exactly matches one of these (case and surrounding spaces ignored) when determining whether to leave a meeting. This is useful when multiple bots may join the same meeting across different environments (e.g., sandbox, staging). For whole-word matching of other notetakers, and to ignore your team's other bots in the same meeting (detect_same_account_bots), use timeout_config.bot_detection.",
                 "example": [
                   "Sandbox Bot",
                   "Staging Bot"
@@ -14292,7 +15617,57 @@
                   }
                 ],
                 "default": null,
-                "description": "Meet-only configuration for authenticated bots via SAML SSO.\n\n- credential_id: pin a specific login.\n- email_group: pool selector (preferred — takes priority).\n- fallback: 'fail' (default) or 'anonymous' on saturation.\n\nLeave null for anonymous Meet joins, Zoom, or Microsoft Teams.",
+                "description": "Meet-only configuration for authenticated bots via SAML SSO.\n\n- credential_id: pin a specific login.\n- email_group: pool selector (preferred — takes priority).\n- fallback: 'fail' (default) or 'anonymous' on saturation.\n\nA login joins a given meeting once. If every login you can use already has one of your bots in the meeting, the request is refused with 409 (or the bot joins anonymously when fallback is 'anonymous'). The same login can be in any number of different meetings.\n\nLeave null for anonymous Meet joins, Zoom, or Microsoft Teams.",
+                "example": null
+              },
+              "output_media": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "camera": {
+                        "additionalProperties": false,
+                        "description": "The bot's camera.",
+                        "properties": {
+                          "config": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "url": {
+                                "description": "The page to show. It loads before the bot is admitted and runs until the bot leaves. Put any token the page needs in the URL.",
+                                "format": "uri",
+                                "maxLength": 4096,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "url"
+                            ],
+                            "type": "object"
+                          },
+                          "kind": {
+                            "const": "webpage",
+                            "description": "What the camera shows. Only `webpage` is supported.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "config"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "camera"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).\n\nThe page is shown at 1280x720, 15 fps. Only `camera` with `kind: \"webpage\"` is supported.\n\nAvailable for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine).\n\nSee the [Output Media guide](https://docs.meetingbaas.com/api-v2/meeting-agents/output-media).",
                 "example": null
               },
               "recording_mode": {
@@ -14548,7 +15923,29 @@
                   "silence_timeout": 600,
                   "waiting_room_timeout": 600
                 },
-                "description": "Configuration for automatic meeting exit behavior. For Google Meet and Microsoft Teams, the bot uses waiting_room_timeout to wait in the waiting room, then no_one_joined_timeout to wait for participants when first joining the meeting, and finally switches to silence_timeout monitoring once participants are detected. The bot leaves everyone_left_timeout seconds after every other participant has left. Zoom bots that join with Zoom credentials use waiting_room_timeout, no_one_joined_timeout (when nobody else joins) and everyone_left_timeout; browser-based Zoom bots also use silence_timeout. Optional max_recording_duration sets a hard cap on total recording time (up to 12 hours).",
+                "description": "Configuration for automatic meeting exit behavior. For Google Meet and Microsoft Teams, the bot uses waiting_room_timeout to wait in the waiting room, then no_one_joined_timeout to wait for participants when first joining the meeting, and finally switches to silence_timeout monitoring once participants are detected. The bot leaves everyone_left_timeout seconds after every other participant has left. Zoom bots that join with Zoom credentials use waiting_room_timeout, no_one_joined_timeout (when nobody else joins) and everyone_left_timeout; browser-based Zoom bots also use silence_timeout. Optional max_recording_duration sets a hard cap on total recording time (up to 12 hours). Optional bot_detection leaves sooner when every remaining participant is a bot.",
+                "example": {
+                  "bot_detection": {
+                    "activate_after": 120,
+                    "detect_same_account_bots": true,
+                    "participant_names": {
+                      "match_mode": "word",
+                      "matches": [
+                        "notetaker",
+                        "note taker",
+                        "fireflies",
+                        "gong"
+                      ]
+                    },
+                    "timeout": 30
+                  },
+                  "everyone_left_timeout": 30,
+                  "grace_period": 0,
+                  "max_recording_duration": null,
+                  "no_one_joined_timeout": 600,
+                  "silence_timeout": 600,
+                  "waiting_room_timeout": 600
+                },
                 "properties": {
                   "bot_detection": {
                     "anyOf": [
@@ -14564,7 +15961,7 @@
                           },
                           "detect_same_account_bots": {
                             "default": false,
-                            "description": "Treat other bots from your team sent to the same meeting URL as bots, so they do not keep this bot in the call. Off by default.\n\nThe list is taken when this bot is sent, so it covers your bots sent before it. A bot sent later is covered from its side: if it also has detect_same_account_bots enabled, it leaves first, and this bot is then alone and leaves too.\n\nDefault: false",
+                            "description": "Treat other bots from your team sent to the same meeting as bots, so they do not keep this bot in the call. Off by default.\n\nThe same meeting means the same meeting even when the link text differs: query strings, Zoom host or passcode variants, and Teams link forms (path or after `#`, personal `/meet/` links) still count.\n\nThe list is taken when this bot is sent, so it covers your bots sent before it. A bot sent later is covered from its side: if it also has detect_same_account_bots enabled, it leaves first, and this bot is then alone and leaves too.\n\nDefault: false",
                             "type": "boolean"
                           },
                           "participant_names": {
@@ -14576,7 +15973,7 @@
                             "properties": {
                               "match_mode": {
                                 "default": "word",
-                                "description": "How matches are compared to participant names. Only `word` is supported: case-insensitive whole words, in order, where anything that is not a letter or digit separates words. `gong` matches `Gong Recorder`, not `Gongora`; `fireflies` matches `Fireflies.ai Notetaker`; `note taker` matches `Note-Taker`.",
+                                "description": "How `matches` are compared to participant names. Only `word` is supported (the default).\n\n`word` rules:\n- Case-insensitive.\n- Names are split into words at anything that is not a letter or a digit: spaces, `.`, `-`, `'`, `_`, brackets.\n- Every word of the entry must appear in the name as a whole word, in the same order and next to each other. Parts of words do not match, and neither do plurals.\n\n| Entry | Participant name | Match |\n|---|---|---|\n| `gong` | `Gong Recorder` | yes |\n| `gong` | `Gongora Smith` | no (part of a word) |\n| `fireflies` | `Fireflies.ai Notetaker` | yes (`.` separates words) |\n| `note taker` | `Acme Note-Taker` | yes |\n| `notetaker` | `Note Taker` | no (one word vs two) |\n| `notetaker` | `Notetakers` | no (plural) |\n| `Marie's Assistant` | `Marie's Assistant` | yes |",
                                 "enum": [
                                   "word"
                                 ],
@@ -14584,7 +15981,7 @@
                               },
                               "matches": {
                                 "default": [],
-                                "description": "Names or keywords that mark a participant as a bot. Up to 50, each 1–200 characters, containing at least one letter or digit (any script) and no NUL character.",
+                                "description": "Names or keywords that mark a participant as a bot, for example other notetakers (`fireflies`, `otter`, `gong`, `notetaker`) or a specific bot name (`Marie's Assistant`). Matched by `match_mode` (whole words, see below).\n\nTips:\n- Add the spellings you see in real calls: `notetaker` and `note taker` are different words (`notetaker` does not match `Note Taker`).\n- Prefer brand names and specific phrases over short common words, which can also be a person's name (`gong` matches a participant called `Li Gong`).\n- You do not need to list your own team's bots in the same meeting: use `detect_same_account_bots`.\n\nLimits: up to 50 entries, each 1–200 characters, with at least one letter or digit (any script) and no NUL character.",
                                 "items": {
                                   "maxLength": 200,
                                   "minLength": 1,
@@ -14621,7 +16018,7 @@
                       }
                     ],
                     "default": null,
-                    "description": "Leave sooner when every other participant is a bot. Once a human has been in the call and activate_after seconds of recording have passed, if every remaining participant is a matched bot (participant_names, ignored_participant_names, or, with detect_same_account_bots, another bot from your team) the bot leaves after timeout seconds. On Google Meet and Microsoft Teams the call must also be silent. Applies to Google Meet, Microsoft Teams and Zoom bots that join with Zoom credentials.\n\nOmitted (null): off. Only ignored_participant_names is ignored, with the default 5-minute start delay (Google Meet and Microsoft Teams) and everyone_left_timeout.",
+                    "description": "Leave sooner when every other participant is a bot, instead of waiting for `silence_timeout`.\n\nHow it works:\n1. A human must have been in the call first. Before that, `no_one_joined_timeout` applies (other notetakers often join before people do).\n2. `activate_after` seconds after recording starts, the bot starts checking.\n3. If every other participant is a bot, it waits `timeout` seconds. A bot is a participant matching `participant_names`, a name in `ignored_participant_names`, or, with `detect_same_account_bots`, another bot from your team in the same meeting. On Google Meet and Microsoft Teams the call must also stay silent during that time.\n4. If that is still true, the bot leaves. A human joining resets the wait (on Google Meet and Microsoft Teams, so does anyone speaking).\n\nExample: `activate_after: 120`, `timeout: 30`. If the last human leaves 10 minutes into the call, the bot leaves about 30 seconds later (on Google Meet and Microsoft Teams, as long as the call stays silent).\n\nApplies to Google Meet, Microsoft Teams and Zoom bots that join with Zoom credentials. Zoom bots without Zoom credentials (browser-based) are not supported yet and still leave through `silence_timeout`.\n\nOmitted or `null`: off. The current behaviour is unchanged: names in `ignored_participant_names` still do not count, and after everyone else leaves the bot waits for the default 5-minute start delay (Google Meet and Microsoft Teams), then `everyone_left_timeout`.\n\n`{}` is on, with the defaults: `activate_after` 300, `timeout` 30, no `participant_names`, `detect_same_account_bots` off. Names in `ignored_participant_names` then also use this object's timers.\n\nIn every case, the bot does not leave for this reason unless a human has already been in the call.",
                     "example": {
                       "activate_after": 120,
                       "detect_same_account_bots": true,
@@ -14999,7 +16396,8 @@
               },
               "ignored_participant_names": {
                 "default": [],
-                "description": "Participant names to ignore when evaluating auto-leave conditions.\n\nThe bot will not count participants whose name exactly matches one of these (case and surrounding spaces ignored) when determining whether to leave a meeting. This is useful when multiple bots may join the same meeting across different environments (e.g., sandbox, staging). For whole-word matching of other notetakers, and to ignore your team's other bots in the same meeting (detect_same_account_bots), use timeout_config.bot_detection.",
+                "deprecated": true,
+                "description": "**Deprecated:** use `timeout_config.bot_detection.participant_names` instead. This field still works and is not being removed yet.\n\nParticipant names to ignore when evaluating auto-leave conditions.\n\nThe bot will not count participants whose name exactly matches one of these (case and surrounding spaces ignored) when determining whether to leave a meeting. This is useful when multiple bots may join the same meeting across different environments (e.g., sandbox, staging). For whole-word matching of other notetakers, and to ignore your team's other bots in the same meeting (detect_same_account_bots), use timeout_config.bot_detection.",
                 "example": [
                   "Sandbox Bot",
                   "Staging Bot"
@@ -15050,7 +16448,55 @@
                   }
                 ],
                 "default": null,
-                "description": "Meet-only configuration for authenticated bots via SAML SSO.\n\n- credential_id: pin a specific login.\n- email_group: pool selector (preferred — takes priority).\n- fallback: 'fail' (default) or 'anonymous' on saturation.\n\nLeave null for anonymous Meet joins, Zoom, or Microsoft Teams.",
+                "description": "Meet-only configuration for authenticated bots via SAML SSO.\n\n- credential_id: pin a specific login.\n- email_group: pool selector (preferred — takes priority).\n- fallback: 'fail' (default) or 'anonymous' on saturation.\n\nA login joins a given meeting once. If every login you can use already has one of your bots in the meeting, the request is refused with 409 (or the bot joins anonymously when fallback is 'anonymous'). The same login can be in any number of different meetings.\n\nLeave null for anonymous Meet joins, Zoom, or Microsoft Teams.",
+                "example": null
+              },
+              "output_media": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "camera": {
+                        "description": "The bot's camera.",
+                        "properties": {
+                          "config": {
+                            "properties": {
+                              "url": {
+                                "description": "The page to show. It loads before the bot is admitted and runs until the bot leaves. Put any token the page needs in the URL.",
+                                "format": "uri",
+                                "maxLength": 4096,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "url"
+                            ],
+                            "type": "object"
+                          },
+                          "kind": {
+                            "const": "webpage",
+                            "description": "What the camera shows. Only `webpage` is supported.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "config"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "camera"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).\n\nThe page is shown at 1280x720, 15 fps. Only `camera` with `kind: \"webpage\"` is supported.\n\nAvailable for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine).\n\nSee the [Output Media guide](https://docs.meetingbaas.com/api-v2/meeting-agents/output-media).",
                 "example": null
               },
               "recording_mode": {
@@ -15289,7 +16735,29 @@
                   "silence_timeout": 600,
                   "waiting_room_timeout": 600
                 },
-                "description": "Configuration for automatic meeting exit behavior. For Google Meet and Microsoft Teams, the bot uses waiting_room_timeout to wait in the waiting room, then no_one_joined_timeout to wait for participants when first joining the meeting, and finally switches to silence_timeout monitoring once participants are detected. The bot leaves everyone_left_timeout seconds after every other participant has left. Zoom bots that join with Zoom credentials use waiting_room_timeout, no_one_joined_timeout (when nobody else joins) and everyone_left_timeout; browser-based Zoom bots also use silence_timeout. Optional max_recording_duration sets a hard cap on total recording time (up to 12 hours).",
+                "description": "Configuration for automatic meeting exit behavior. For Google Meet and Microsoft Teams, the bot uses waiting_room_timeout to wait in the waiting room, then no_one_joined_timeout to wait for participants when first joining the meeting, and finally switches to silence_timeout monitoring once participants are detected. The bot leaves everyone_left_timeout seconds after every other participant has left. Zoom bots that join with Zoom credentials use waiting_room_timeout, no_one_joined_timeout (when nobody else joins) and everyone_left_timeout; browser-based Zoom bots also use silence_timeout. Optional max_recording_duration sets a hard cap on total recording time (up to 12 hours). Optional bot_detection leaves sooner when every remaining participant is a bot.",
+                "example": {
+                  "bot_detection": {
+                    "activate_after": 120,
+                    "detect_same_account_bots": true,
+                    "participant_names": {
+                      "match_mode": "word",
+                      "matches": [
+                        "notetaker",
+                        "note taker",
+                        "fireflies",
+                        "gong"
+                      ]
+                    },
+                    "timeout": 30
+                  },
+                  "everyone_left_timeout": 30,
+                  "grace_period": 0,
+                  "max_recording_duration": null,
+                  "no_one_joined_timeout": 600,
+                  "silence_timeout": 600,
+                  "waiting_room_timeout": 600
+                },
                 "properties": {
                   "bot_detection": {
                     "anyOf": [
@@ -15304,7 +16772,7 @@
                           },
                           "detect_same_account_bots": {
                             "default": false,
-                            "description": "Treat other bots from your team sent to the same meeting URL as bots, so they do not keep this bot in the call. Off by default.\n\nThe list is taken when this bot is sent, so it covers your bots sent before it. A bot sent later is covered from its side: if it also has detect_same_account_bots enabled, it leaves first, and this bot is then alone and leaves too.\n\nDefault: false",
+                            "description": "Treat other bots from your team sent to the same meeting as bots, so they do not keep this bot in the call. Off by default.\n\nThe same meeting means the same meeting even when the link text differs: query strings, Zoom host or passcode variants, and Teams link forms (path or after `#`, personal `/meet/` links) still count.\n\nThe list is taken when this bot is sent, so it covers your bots sent before it. A bot sent later is covered from its side: if it also has detect_same_account_bots enabled, it leaves first, and this bot is then alone and leaves too.\n\nDefault: false",
                             "type": "boolean"
                           },
                           "participant_names": {
@@ -15315,7 +16783,7 @@
                             "properties": {
                               "match_mode": {
                                 "default": "word",
-                                "description": "How matches are compared to participant names. Only `word` is supported: case-insensitive whole words, in order, where anything that is not a letter or digit separates words. `gong` matches `Gong Recorder`, not `Gongora`; `fireflies` matches `Fireflies.ai Notetaker`; `note taker` matches `Note-Taker`.",
+                                "description": "How `matches` are compared to participant names. Only `word` is supported (the default).\n\n`word` rules:\n- Case-insensitive.\n- Names are split into words at anything that is not a letter or a digit: spaces, `.`, `-`, `'`, `_`, brackets.\n- Every word of the entry must appear in the name as a whole word, in the same order and next to each other. Parts of words do not match, and neither do plurals.\n\n| Entry | Participant name | Match |\n|---|---|---|\n| `gong` | `Gong Recorder` | yes |\n| `gong` | `Gongora Smith` | no (part of a word) |\n| `fireflies` | `Fireflies.ai Notetaker` | yes (`.` separates words) |\n| `note taker` | `Acme Note-Taker` | yes |\n| `notetaker` | `Note Taker` | no (one word vs two) |\n| `notetaker` | `Notetakers` | no (plural) |\n| `Marie's Assistant` | `Marie's Assistant` | yes |",
                                 "enum": [
                                   "word"
                                 ],
@@ -15323,7 +16791,7 @@
                               },
                               "matches": {
                                 "default": [],
-                                "description": "Names or keywords that mark a participant as a bot. Up to 50, each 1–200 characters, containing at least one letter or digit (any script) and no NUL character.",
+                                "description": "Names or keywords that mark a participant as a bot, for example other notetakers (`fireflies`, `otter`, `gong`, `notetaker`) or a specific bot name (`Marie's Assistant`). Matched by `match_mode` (whole words, see below).\n\nTips:\n- Add the spellings you see in real calls: `notetaker` and `note taker` are different words (`notetaker` does not match `Note Taker`).\n- Prefer brand names and specific phrases over short common words, which can also be a person's name (`gong` matches a participant called `Li Gong`).\n- You do not need to list your own team's bots in the same meeting: use `detect_same_account_bots`.\n\nLimits: up to 50 entries, each 1–200 characters, with at least one letter or digit (any script) and no NUL character.",
                                 "items": {
                                   "maxLength": 200,
                                   "minLength": 1,
@@ -15350,7 +16818,7 @@
                       }
                     ],
                     "default": null,
-                    "description": "Leave sooner when every other participant is a bot. Once a human has been in the call and activate_after seconds of recording have passed, if every remaining participant is a matched bot (participant_names, ignored_participant_names, or, with detect_same_account_bots, another bot from your team) the bot leaves after timeout seconds. On Google Meet and Microsoft Teams the call must also be silent. Applies to Google Meet, Microsoft Teams and Zoom bots that join with Zoom credentials.\n\nOmitted (null): off. Only ignored_participant_names is ignored, with the default 5-minute start delay (Google Meet and Microsoft Teams) and everyone_left_timeout.",
+                    "description": "Leave sooner when every other participant is a bot, instead of waiting for `silence_timeout`.\n\nHow it works:\n1. A human must have been in the call first. Before that, `no_one_joined_timeout` applies (other notetakers often join before people do).\n2. `activate_after` seconds after recording starts, the bot starts checking.\n3. If every other participant is a bot, it waits `timeout` seconds. A bot is a participant matching `participant_names`, a name in `ignored_participant_names`, or, with `detect_same_account_bots`, another bot from your team in the same meeting. On Google Meet and Microsoft Teams the call must also stay silent during that time.\n4. If that is still true, the bot leaves. A human joining resets the wait (on Google Meet and Microsoft Teams, so does anyone speaking).\n\nExample: `activate_after: 120`, `timeout: 30`. If the last human leaves 10 minutes into the call, the bot leaves about 30 seconds later (on Google Meet and Microsoft Teams, as long as the call stays silent).\n\nApplies to Google Meet, Microsoft Teams and Zoom bots that join with Zoom credentials. Zoom bots without Zoom credentials (browser-based) are not supported yet and still leave through `silence_timeout`.\n\nOmitted or `null`: off. The current behaviour is unchanged: names in `ignored_participant_names` still do not count, and after everyone else leaves the bot waits for the default 5-minute start delay (Google Meet and Microsoft Teams), then `everyone_left_timeout`.\n\n`{}` is on, with the defaults: `activate_after` 300, `timeout` 30, no `participant_names`, `detect_same_account_bots` off. Names in `ignored_participant_names` then also use this object's timers.\n\nIn every case, the bot does not leave for this reason unless a human has already been in the call.",
                     "example": {
                       "activate_after": 120,
                       "detect_same_account_bots": true,
@@ -16037,7 +17505,8 @@
             "example": null
           },
           "ignored_participant_names": {
-            "description": "Participant names to ignore when evaluating auto-leave conditions.\n\nThe bot will not count participants whose name exactly matches one of these (case and surrounding spaces ignored) when determining whether to leave a meeting. This is useful when multiple bots may join the same meeting across different environments (e.g., sandbox, staging). For whole-word matching of other notetakers, and to ignore your team's other bots in the same meeting (detect_same_account_bots), use timeout_config.bot_detection.",
+            "deprecated": true,
+            "description": "**Deprecated:** use `timeout_config.bot_detection.participant_names` instead. This field still works and is not being removed yet.\n\nParticipant names to ignore when evaluating auto-leave conditions.\n\nThe bot will not count participants whose name exactly matches one of these (case and surrounding spaces ignored) when determining whether to leave a meeting. This is useful when multiple bots may join the same meeting across different environments (e.g., sandbox, staging). For whole-word matching of other notetakers, and to ignore your team's other bots in the same meeting (detect_same_account_bots), use timeout_config.bot_detection.",
             "example": [
               "Sandbox Bot",
               "Staging Bot"
@@ -16094,7 +17563,7 @@
                 "type": "null"
               }
             ],
-            "description": "Meet-only configuration for authenticated bots via SAML SSO.\n\n- credential_id: pin a specific login.\n- email_group: pool selector (preferred — takes priority).\n- fallback: 'fail' (default) or 'anonymous' on saturation.\n\nLeave null for anonymous Meet joins, Zoom, or Microsoft Teams.",
+            "description": "Meet-only configuration for authenticated bots via SAML SSO.\n\n- credential_id: pin a specific login.\n- email_group: pool selector (preferred — takes priority).\n- fallback: 'fail' (default) or 'anonymous' on saturation.\n\nA login joins a given meeting once. If every login you can use already has one of your bots in the meeting, the request is refused with 409 (or the bot joins anonymously when fallback is 'anonymous'). The same login can be in any number of different meetings.\n\nLeave null for anonymous Meet joins, Zoom, or Microsoft Teams.",
             "example": null
           },
           "meeting_url": {
@@ -16102,6 +17571,55 @@
             "example": "",
             "format": "uri",
             "type": "string"
+          },
+          "output_media": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "camera": {
+                    "additionalProperties": false,
+                    "description": "The bot's camera.",
+                    "properties": {
+                      "config": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "url": {
+                            "description": "The page to show. It loads before the bot is admitted and runs until the bot leaves. Put any token the page needs in the URL.",
+                            "format": "uri",
+                            "maxLength": 4096,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "url"
+                        ],
+                        "type": "object"
+                      },
+                      "kind": {
+                        "const": "webpage",
+                        "description": "What the camera shows. Only `webpage` is supported.",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "config"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "camera"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).\n\nThe page is shown at 1280x720, 15 fps. Only `camera` with `kind: \"webpage\"` is supported.\n\nAvailable for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine).\n\nSee the [Output Media guide](https://docs.meetingbaas.com/api-v2/meeting-agents/output-media).",
+            "example": null
           },
           "recording_mode": {
             "description": "The recording mode of the bot.\n\nDetermines what the bot records during the meeting:\n\n- `speaker_view`: Records the speaker's view (default). Shows the active speaker or presenter.\n- `audio_only`: Records only the audio without video.\n- `gallery_view`: Records Google Meet's tiled gallery view. Other platforms currently fall back to `speaker_view`.\n\nDefault: `speaker_view`",
@@ -16351,7 +17869,29 @@
           },
           "timeout_config": {
             "additionalProperties": false,
-            "description": "Configuration for automatic meeting exit behavior. For Google Meet and Microsoft Teams, the bot uses waiting_room_timeout to wait in the waiting room, then no_one_joined_timeout to wait for participants when first joining the meeting, and finally switches to silence_timeout monitoring once participants are detected. The bot leaves everyone_left_timeout seconds after every other participant has left. Zoom bots that join with Zoom credentials use waiting_room_timeout, no_one_joined_timeout (when nobody else joins) and everyone_left_timeout; browser-based Zoom bots also use silence_timeout. Optional max_recording_duration sets a hard cap on total recording time (up to 12 hours).",
+            "description": "Configuration for automatic meeting exit behavior. For Google Meet and Microsoft Teams, the bot uses waiting_room_timeout to wait in the waiting room, then no_one_joined_timeout to wait for participants when first joining the meeting, and finally switches to silence_timeout monitoring once participants are detected. The bot leaves everyone_left_timeout seconds after every other participant has left. Zoom bots that join with Zoom credentials use waiting_room_timeout, no_one_joined_timeout (when nobody else joins) and everyone_left_timeout; browser-based Zoom bots also use silence_timeout. Optional max_recording_duration sets a hard cap on total recording time (up to 12 hours). Optional bot_detection leaves sooner when every remaining participant is a bot.",
+            "example": {
+              "bot_detection": {
+                "activate_after": 120,
+                "detect_same_account_bots": true,
+                "participant_names": {
+                  "match_mode": "word",
+                  "matches": [
+                    "notetaker",
+                    "note taker",
+                    "fireflies",
+                    "gong"
+                  ]
+                },
+                "timeout": 30
+              },
+              "everyone_left_timeout": 30,
+              "grace_period": 0,
+              "max_recording_duration": null,
+              "no_one_joined_timeout": 600,
+              "silence_timeout": 600,
+              "waiting_room_timeout": 600
+            },
             "properties": {
               "bot_detection": {
                 "anyOf": [
@@ -16367,7 +17907,7 @@
                       },
                       "detect_same_account_bots": {
                         "default": false,
-                        "description": "Treat other bots from your team sent to the same meeting URL as bots, so they do not keep this bot in the call. Off by default.\n\nThe list is taken when this bot is sent, so it covers your bots sent before it. A bot sent later is covered from its side: if it also has detect_same_account_bots enabled, it leaves first, and this bot is then alone and leaves too.\n\nDefault: false",
+                        "description": "Treat other bots from your team sent to the same meeting as bots, so they do not keep this bot in the call. Off by default.\n\nThe same meeting means the same meeting even when the link text differs: query strings, Zoom host or passcode variants, and Teams link forms (path or after `#`, personal `/meet/` links) still count.\n\nThe list is taken when this bot is sent, so it covers your bots sent before it. A bot sent later is covered from its side: if it also has detect_same_account_bots enabled, it leaves first, and this bot is then alone and leaves too.\n\nDefault: false",
                         "type": "boolean"
                       },
                       "participant_names": {
@@ -16379,7 +17919,7 @@
                         "properties": {
                           "match_mode": {
                             "default": "word",
-                            "description": "How matches are compared to participant names. Only `word` is supported: case-insensitive whole words, in order, where anything that is not a letter or digit separates words. `gong` matches `Gong Recorder`, not `Gongora`; `fireflies` matches `Fireflies.ai Notetaker`; `note taker` matches `Note-Taker`.",
+                            "description": "How `matches` are compared to participant names. Only `word` is supported (the default).\n\n`word` rules:\n- Case-insensitive.\n- Names are split into words at anything that is not a letter or a digit: spaces, `.`, `-`, `'`, `_`, brackets.\n- Every word of the entry must appear in the name as a whole word, in the same order and next to each other. Parts of words do not match, and neither do plurals.\n\n| Entry | Participant name | Match |\n|---|---|---|\n| `gong` | `Gong Recorder` | yes |\n| `gong` | `Gongora Smith` | no (part of a word) |\n| `fireflies` | `Fireflies.ai Notetaker` | yes (`.` separates words) |\n| `note taker` | `Acme Note-Taker` | yes |\n| `notetaker` | `Note Taker` | no (one word vs two) |\n| `notetaker` | `Notetakers` | no (plural) |\n| `Marie's Assistant` | `Marie's Assistant` | yes |",
                             "enum": [
                               "word"
                             ],
@@ -16387,7 +17927,7 @@
                           },
                           "matches": {
                             "default": [],
-                            "description": "Names or keywords that mark a participant as a bot. Up to 50, each 1–200 characters, containing at least one letter or digit (any script) and no NUL character.",
+                            "description": "Names or keywords that mark a participant as a bot, for example other notetakers (`fireflies`, `otter`, `gong`, `notetaker`) or a specific bot name (`Marie's Assistant`). Matched by `match_mode` (whole words, see below).\n\nTips:\n- Add the spellings you see in real calls: `notetaker` and `note taker` are different words (`notetaker` does not match `Note Taker`).\n- Prefer brand names and specific phrases over short common words, which can also be a person's name (`gong` matches a participant called `Li Gong`).\n- You do not need to list your own team's bots in the same meeting: use `detect_same_account_bots`.\n\nLimits: up to 50 entries, each 1–200 characters, with at least one letter or digit (any script) and no NUL character.",
                             "items": {
                               "maxLength": 200,
                               "minLength": 1,
@@ -16424,7 +17964,7 @@
                   }
                 ],
                 "default": null,
-                "description": "Leave sooner when every other participant is a bot. Once a human has been in the call and activate_after seconds of recording have passed, if every remaining participant is a matched bot (participant_names, ignored_participant_names, or, with detect_same_account_bots, another bot from your team) the bot leaves after timeout seconds. On Google Meet and Microsoft Teams the call must also be silent. Applies to Google Meet, Microsoft Teams and Zoom bots that join with Zoom credentials.\n\nOmitted (null): off. Only ignored_participant_names is ignored, with the default 5-minute start delay (Google Meet and Microsoft Teams) and everyone_left_timeout.",
+                "description": "Leave sooner when every other participant is a bot, instead of waiting for `silence_timeout`.\n\nHow it works:\n1. A human must have been in the call first. Before that, `no_one_joined_timeout` applies (other notetakers often join before people do).\n2. `activate_after` seconds after recording starts, the bot starts checking.\n3. If every other participant is a bot, it waits `timeout` seconds. A bot is a participant matching `participant_names`, a name in `ignored_participant_names`, or, with `detect_same_account_bots`, another bot from your team in the same meeting. On Google Meet and Microsoft Teams the call must also stay silent during that time.\n4. If that is still true, the bot leaves. A human joining resets the wait (on Google Meet and Microsoft Teams, so does anyone speaking).\n\nExample: `activate_after: 120`, `timeout: 30`. If the last human leaves 10 minutes into the call, the bot leaves about 30 seconds later (on Google Meet and Microsoft Teams, as long as the call stays silent).\n\nApplies to Google Meet, Microsoft Teams and Zoom bots that join with Zoom credentials. Zoom bots without Zoom credentials (browser-based) are not supported yet and still leave through `silence_timeout`.\n\nOmitted or `null`: off. The current behaviour is unchanged: names in `ignored_participant_names` still do not count, and after everyone else leaves the bot waits for the default 5-minute start delay (Google Meet and Microsoft Teams), then `everyone_left_timeout`.\n\n`{}` is on, with the defaults: `activate_after` 300, `timeout` 30, no `participant_names`, `detect_same_account_bots` off. Names in `ignored_participant_names` then also use this object's timers.\n\nIn every case, the bot does not leave for this reason unless a human has already been in the call.",
                 "example": {
                   "activate_after": 120,
                   "detect_same_account_bots": true,
@@ -16781,7 +18321,8 @@
             "example": null
           },
           "ignored_participant_names": {
-            "description": "Participant names to ignore when evaluating auto-leave conditions.\n\nThe bot will not count participants whose name exactly matches one of these (case and surrounding spaces ignored) when determining whether to leave a meeting. This is useful when multiple bots may join the same meeting across different environments (e.g., sandbox, staging). For whole-word matching of other notetakers, and to ignore your team's other bots in the same meeting (detect_same_account_bots), use timeout_config.bot_detection.",
+            "deprecated": true,
+            "description": "**Deprecated:** use `timeout_config.bot_detection.participant_names` instead. This field still works and is not being removed yet.\n\nParticipant names to ignore when evaluating auto-leave conditions.\n\nThe bot will not count participants whose name exactly matches one of these (case and surrounding spaces ignored) when determining whether to leave a meeting. This is useful when multiple bots may join the same meeting across different environments (e.g., sandbox, staging). For whole-word matching of other notetakers, and to ignore your team's other bots in the same meeting (detect_same_account_bots), use timeout_config.bot_detection.",
             "example": [
               "Sandbox Bot",
               "Staging Bot"
@@ -16837,7 +18378,7 @@
                 "type": "null"
               }
             ],
-            "description": "Meet-only configuration for authenticated bots via SAML SSO.\n\n- credential_id: pin a specific login.\n- email_group: pool selector (preferred — takes priority).\n- fallback: 'fail' (default) or 'anonymous' on saturation.\n\nLeave null for anonymous Meet joins, Zoom, or Microsoft Teams.",
+            "description": "Meet-only configuration for authenticated bots via SAML SSO.\n\n- credential_id: pin a specific login.\n- email_group: pool selector (preferred — takes priority).\n- fallback: 'fail' (default) or 'anonymous' on saturation.\n\nA login joins a given meeting once. If every login you can use already has one of your bots in the meeting, the request is refused with 409 (or the bot joins anonymously when fallback is 'anonymous'). The same login can be in any number of different meetings.\n\nLeave null for anonymous Meet joins, Zoom, or Microsoft Teams.",
             "example": null
           },
           "meeting_url": {
@@ -16845,6 +18386,53 @@
             "example": "",
             "format": "uri",
             "type": "string"
+          },
+          "output_media": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "camera": {
+                    "description": "The bot's camera.",
+                    "properties": {
+                      "config": {
+                        "properties": {
+                          "url": {
+                            "description": "The page to show. It loads before the bot is admitted and runs until the bot leaves. Put any token the page needs in the URL.",
+                            "format": "uri",
+                            "maxLength": 4096,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "url"
+                        ],
+                        "type": "object"
+                      },
+                      "kind": {
+                        "const": "webpage",
+                        "description": "What the camera shows. Only `webpage` is supported.",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "config"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "camera"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Show a webpage as the bot's camera. The page's audio is the bot's voice, and the page hears the meeting through its microphone (`getUserMedia`).\n\nThe page is shown at 1280x720, 15 fps. Only `camera` with `kind: \"webpage\"` is supported.\n\nAvailable for Google Meet and Microsoft Teams. Cannot be combined with `bot_image` or `streaming_config.input_url` (streaming output is fine).\n\nSee the [Output Media guide](https://docs.meetingbaas.com/api-v2/meeting-agents/output-media).",
+            "example": null
           },
           "recording_mode": {
             "description": "The recording mode of the bot.\n\nDetermines what the bot records during the meeting:\n\n- `speaker_view`: Records the speaker's view (default). Shows the active speaker or presenter.\n- `audio_only`: Records only the audio without video.\n- `gallery_view`: Records Google Meet's tiled gallery view. Other platforms currently fall back to `speaker_view`.\n\nDefault: `speaker_view`",
@@ -17077,7 +18665,29 @@
             "example": null
           },
           "timeout_config": {
-            "description": "Configuration for automatic meeting exit behavior. For Google Meet and Microsoft Teams, the bot uses waiting_room_timeout to wait in the waiting room, then no_one_joined_timeout to wait for participants when first joining the meeting, and finally switches to silence_timeout monitoring once participants are detected. The bot leaves everyone_left_timeout seconds after every other participant has left. Zoom bots that join with Zoom credentials use waiting_room_timeout, no_one_joined_timeout (when nobody else joins) and everyone_left_timeout; browser-based Zoom bots also use silence_timeout. Optional max_recording_duration sets a hard cap on total recording time (up to 12 hours).",
+            "description": "Configuration for automatic meeting exit behavior. For Google Meet and Microsoft Teams, the bot uses waiting_room_timeout to wait in the waiting room, then no_one_joined_timeout to wait for participants when first joining the meeting, and finally switches to silence_timeout monitoring once participants are detected. The bot leaves everyone_left_timeout seconds after every other participant has left. Zoom bots that join with Zoom credentials use waiting_room_timeout, no_one_joined_timeout (when nobody else joins) and everyone_left_timeout; browser-based Zoom bots also use silence_timeout. Optional max_recording_duration sets a hard cap on total recording time (up to 12 hours). Optional bot_detection leaves sooner when every remaining participant is a bot.",
+            "example": {
+              "bot_detection": {
+                "activate_after": 120,
+                "detect_same_account_bots": true,
+                "participant_names": {
+                  "match_mode": "word",
+                  "matches": [
+                    "notetaker",
+                    "note taker",
+                    "fireflies",
+                    "gong"
+                  ]
+                },
+                "timeout": 30
+              },
+              "everyone_left_timeout": 30,
+              "grace_period": 0,
+              "max_recording_duration": null,
+              "no_one_joined_timeout": 600,
+              "silence_timeout": 600,
+              "waiting_room_timeout": 600
+            },
             "properties": {
               "bot_detection": {
                 "anyOf": [
@@ -17092,7 +18702,7 @@
                       },
                       "detect_same_account_bots": {
                         "default": false,
-                        "description": "Treat other bots from your team sent to the same meeting URL as bots, so they do not keep this bot in the call. Off by default.\n\nThe list is taken when this bot is sent, so it covers your bots sent before it. A bot sent later is covered from its side: if it also has detect_same_account_bots enabled, it leaves first, and this bot is then alone and leaves too.\n\nDefault: false",
+                        "description": "Treat other bots from your team sent to the same meeting as bots, so they do not keep this bot in the call. Off by default.\n\nThe same meeting means the same meeting even when the link text differs: query strings, Zoom host or passcode variants, and Teams link forms (path or after `#`, personal `/meet/` links) still count.\n\nThe list is taken when this bot is sent, so it covers your bots sent before it. A bot sent later is covered from its side: if it also has detect_same_account_bots enabled, it leaves first, and this bot is then alone and leaves too.\n\nDefault: false",
                         "type": "boolean"
                       },
                       "participant_names": {
@@ -17103,7 +18713,7 @@
                         "properties": {
                           "match_mode": {
                             "default": "word",
-                            "description": "How matches are compared to participant names. Only `word` is supported: case-insensitive whole words, in order, where anything that is not a letter or digit separates words. `gong` matches `Gong Recorder`, not `Gongora`; `fireflies` matches `Fireflies.ai Notetaker`; `note taker` matches `Note-Taker`.",
+                            "description": "How `matches` are compared to participant names. Only `word` is supported (the default).\n\n`word` rules:\n- Case-insensitive.\n- Names are split into words at anything that is not a letter or a digit: spaces, `.`, `-`, `'`, `_`, brackets.\n- Every word of the entry must appear in the name as a whole word, in the same order and next to each other. Parts of words do not match, and neither do plurals.\n\n| Entry | Participant name | Match |\n|---|---|---|\n| `gong` | `Gong Recorder` | yes |\n| `gong` | `Gongora Smith` | no (part of a word) |\n| `fireflies` | `Fireflies.ai Notetaker` | yes (`.` separates words) |\n| `note taker` | `Acme Note-Taker` | yes |\n| `notetaker` | `Note Taker` | no (one word vs two) |\n| `notetaker` | `Notetakers` | no (plural) |\n| `Marie's Assistant` | `Marie's Assistant` | yes |",
                             "enum": [
                               "word"
                             ],
@@ -17111,7 +18721,7 @@
                           },
                           "matches": {
                             "default": [],
-                            "description": "Names or keywords that mark a participant as a bot. Up to 50, each 1–200 characters, containing at least one letter or digit (any script) and no NUL character.",
+                            "description": "Names or keywords that mark a participant as a bot, for example other notetakers (`fireflies`, `otter`, `gong`, `notetaker`) or a specific bot name (`Marie's Assistant`). Matched by `match_mode` (whole words, see below).\n\nTips:\n- Add the spellings you see in real calls: `notetaker` and `note taker` are different words (`notetaker` does not match `Note Taker`).\n- Prefer brand names and specific phrases over short common words, which can also be a person's name (`gong` matches a participant called `Li Gong`).\n- You do not need to list your own team's bots in the same meeting: use `detect_same_account_bots`.\n\nLimits: up to 50 entries, each 1–200 characters, with at least one letter or digit (any script) and no NUL character.",
                             "items": {
                               "maxLength": 200,
                               "minLength": 1,
@@ -17138,7 +18748,7 @@
                   }
                 ],
                 "default": null,
-                "description": "Leave sooner when every other participant is a bot. Once a human has been in the call and activate_after seconds of recording have passed, if every remaining participant is a matched bot (participant_names, ignored_participant_names, or, with detect_same_account_bots, another bot from your team) the bot leaves after timeout seconds. On Google Meet and Microsoft Teams the call must also be silent. Applies to Google Meet, Microsoft Teams and Zoom bots that join with Zoom credentials.\n\nOmitted (null): off. Only ignored_participant_names is ignored, with the default 5-minute start delay (Google Meet and Microsoft Teams) and everyone_left_timeout.",
+                "description": "Leave sooner when every other participant is a bot, instead of waiting for `silence_timeout`.\n\nHow it works:\n1. A human must have been in the call first. Before that, `no_one_joined_timeout` applies (other notetakers often join before people do).\n2. `activate_after` seconds after recording starts, the bot starts checking.\n3. If every other participant is a bot, it waits `timeout` seconds. A bot is a participant matching `participant_names`, a name in `ignored_participant_names`, or, with `detect_same_account_bots`, another bot from your team in the same meeting. On Google Meet and Microsoft Teams the call must also stay silent during that time.\n4. If that is still true, the bot leaves. A human joining resets the wait (on Google Meet and Microsoft Teams, so does anyone speaking).\n\nExample: `activate_after: 120`, `timeout: 30`. If the last human leaves 10 minutes into the call, the bot leaves about 30 seconds later (on Google Meet and Microsoft Teams, as long as the call stays silent).\n\nApplies to Google Meet, Microsoft Teams and Zoom bots that join with Zoom credentials. Zoom bots without Zoom credentials (browser-based) are not supported yet and still leave through `silence_timeout`.\n\nOmitted or `null`: off. The current behaviour is unchanged: names in `ignored_participant_names` still do not count, and after everyone else leaves the bot waits for the default 5-minute start delay (Google Meet and Microsoft Teams), then `everyone_left_timeout`.\n\n`{}` is on, with the defaults: `activate_after` 300, `timeout` 30, no `participant_names`, `detect_same_account_bots` off. Names in `ignored_participant_names` then also use this object's timers.\n\nIn every case, the bot does not leave for this reason unless a human has already been in the call.",
                 "example": {
                   "activate_after": 120,
                   "detect_same_account_bots": true,
@@ -17959,7 +19569,7 @@
                 }
               }
             },
-            "description": "Conflict - Bot already exists"
+            "description": "Conflict - Bot already exists, or every available meet login already has a bot in this meeting"
           },
           "429": {
             "content": {
@@ -23706,7 +25316,7 @@
         ]
       },
       "post": {
-        "description": "Create a meet login — a Google Workspace user identity attached to a parent meet workspace.\n\n    Each login represents one Workspace user that bots can sign in as. Many logins can share one workspace; they all use the workspace's cert/key for SAML signing. Round-robin assignment picks the least-loaded active login when a bot is dispatched with `meet_config.email_group` (or `credential_id`) on `POST /v2/bots`.\n\n    **Prerequisites:** Create a meet workspace first via `POST /v2/meet-workspaces`. Pass the returned `workspace_id` here.\n\n    **Domain Validation:** The `email` must belong to the parent workspace's domain (or a subdomain). For example, if the workspace domain is `bots.acme.com`, valid emails include `bot1@bots.acme.com` or `bot2@dev.bots.acme.com`, but not `bot1@acme.com`. The same rule applies to `email_group` if provided.\n\n    **Email Group (optional but encouraged):** Set `email_group` to a Google Group address that contains the bot users as members. When you put this group address on a calendar invite, the assigned bot lands in Meet's verified queue and bypasses the waiting room. Logins sharing the same `email_group` form one round-robin pool.\n\n    **Per-team Uniqueness on Email:** Each `email` may exist at most once per team. Attempting to register the same email twice returns 409.\n\n    **Concurrency:** Each login supports up to 20 concurrent SSO sessions by default. When a login hits its capacity, the round-robin assigner skips it and tries the next one in the pool. If all logins in a pool are saturated, the bot creation fails with `MEET_LOGIN_UNAVAILABLE` (or falls back to anonymous, depending on your `fallback` setting).\n\n    **Error Scenarios:**\n    - `404 Not Found`: `workspace_id` is unknown or does not belong to your team.\n    - `409 Conflict`: A login for this `email` already exists.\n    - `422 Unprocessable Entity`: `email` or `email_group` domain does not match the parent workspace's domain.",
+        "description": "Create a meet login — a Google Workspace user identity attached to a parent meet workspace.\n\n    Each login represents one Workspace user that bots can sign in as. Many logins can share one workspace; they all use the workspace's cert/key for SAML signing. Round-robin assignment picks the least-loaded active login when a bot is dispatched with `meet_config.email_group` (or `credential_id`) on `POST /v2/bots`.\n\n    **Prerequisites:** Create a meet workspace first via `POST /v2/meet-workspaces`. Pass the returned `workspace_id` here.\n\n    **Domain Validation:** The `email` must belong to the parent workspace's domain (or a subdomain). For example, if the workspace domain is `bots.acme.com`, valid emails include `bot1@bots.acme.com` or `bot2@dev.bots.acme.com`, but not `bot1@acme.com`. The same rule applies to `email_group` if provided.\n\n    **Email Group (optional but encouraged):** Set `email_group` to a Google Group address that contains the bot users as members. When you put this group address on a calendar invite, the assigned bot lands in Meet's verified queue and bypasses the waiting room. Logins sharing the same `email_group` form one round-robin pool.\n\n    **Per-team Uniqueness on Email:** Each `email` may exist at most once per team. Attempting to register the same email twice returns 409.\n\n    **Concurrency:** Each login supports up to 20 concurrent SSO sessions by default. When a login hits its capacity, the round-robin assigner skips it and tries the next one in the pool. If all logins in a pool are saturated, the bot creation fails with `MEET_LOGIN_UNAVAILABLE` (or falls back to anonymous, depending on your `fallback` setting).\n\n    **One bot per login per meeting:** A login joins a given meeting once, because Google Meet shows a second sign-in of the same account as another device of one participant, and removing either removes both. When you send several authenticated bots to the same meeting, each takes a different login. If every eligible login already has a bot in that meeting, bot creation is refused with 409 `FST_ERR_MEET_LOGIN_ALREADY_IN_MEETING` (or falls back to anonymous, depending on your `fallback` setting). The same login can be in any number of different meetings at once.\n\n    **Error Scenarios:**\n    - `404 Not Found`: `workspace_id` is unknown or does not belong to your team.\n    - `409 Conflict`: A login for this `email` already exists.\n    - `422 Unprocessable Entity`: `email` or `email_group` domain does not match the parent workspace's domain.",
         "operationId": "createMeetLogin",
         "requestBody": {
           "content": {
@@ -25275,7 +26885,7 @@
         ]
       },
       "post": {
-        "description": "Create a meet workspace — the parent resource that holds your SAML cert + private key for one Google Workspace's SSO config.\n\n    A meet workspace represents one Google Workspace whose Legacy SSO profile points at our `/v2/meet-sso/*` endpoints. The cert and key on the workspace are shared by every `meet_login` (Workspace user identity) you attach to it, mirroring how Google Workspace stores a single verification certificate per SSO profile.\n\n    **Two creation paths, same response shape:**\n\n    - **Server-generated keypair** — pass `generate_keypair: true`. The server creates a self-signed RSA-2048 keypair with 10-year validity. Use this if you don't already have a SAML cert and want the simplest setup.\n    - **Bring-your-own keypair** — pass `cert_pem` and `private_key_pem` together. Use this if you want to manage your own crypto or already have a cert/key pair you trust.\n\n    Mutually exclusive: provide either `generate_keypair: true` OR (`cert_pem` + `private_key_pem`), not both.\n\n    **Response always includes `cert_pem`** so you can upload it to Google's Legacy SSO profile in your Workspace admin console. `private_key_pem` is never returned.\n\n    **After creation, you must:**\n    1. Upload the returned `cert_pem` to Google Admin Console → Security → Set up SSO with third-party IdP → Legacy SSO profile.\n    2. Set Sign-in URL to `https://api.meetingbaas.com/v2/meet-sso/sign-in` and Sign-out URL to `https://api.meetingbaas.com/v2/meet-sso/sign-out` in the same SSO profile. Enable \"Use a domain-specific issuer\" and assign the SSO profile to all users.\n    3. Create one or more Workspace users that bots will sign in as, complete the \"Welcome to Workspace\" interactive login for each, and set language to \"English (United States)\".\n    4. Add `meet_logins` (one per Workspace user) referencing this `workspace_id`.\n    5. Optionally call `POST /v2/meet-workspaces/:workspace_id/verify` to run pre-flight checks.\n\n    **Security:** The cert and key are encrypted at rest using AES-256-GCM. `private_key_pem` is never echoed in any response — including subsequent GETs. If you need it back, you must rotate via PATCH.\n\n    **Per-team uniqueness:** Each `domain` may exist at most once per team. Attempting to create a duplicate returns 409.\n\n    **Error Scenarios:**\n    - `409 Conflict`: A workspace for this `domain` already exists.\n    - `422 Unprocessable Entity`: Invalid cert/key (parse failure or modulus mismatch); both `generate_keypair` and `cert_pem` provided; neither provided.",
+        "description": "Create a meet workspace — the parent resource that holds your SAML cert + private key for one Google Workspace's SSO config.\n\n    A meet workspace represents one Google Workspace whose Legacy SSO profile points at our `/v2/meet-sso/*` endpoints. The cert and key on the workspace are shared by every `meet_login` (Workspace user identity) you attach to it, mirroring how Google Workspace stores a single verification certificate per SSO profile.\n\n    **Two creation paths, same response shape:**\n\n    - **Server-generated keypair** — pass `generate_keypair: true`. The server creates a self-signed RSA-2048 keypair with 10-year validity. Use this if you don't already have a SAML cert and want the simplest setup.\n    - **Bring-your-own keypair** — pass `cert_pem` and `private_key_pem` together. Use this if you want to manage your own crypto or already have a cert/key pair you trust.\n\n    Mutually exclusive: provide either `generate_keypair: true` OR (`cert_pem` + `private_key_pem`), not both.\n\n    **Response always includes `cert_pem`** so you can upload it to Google's Legacy SSO profile in your Workspace admin console. `private_key_pem` is never returned.\n\n    **After creation, you must:**\n    1. Upload the returned `cert_pem` to Google Admin Console → Security → Set up SSO with third-party IdP → Legacy SSO profile.\n    2. Set Sign-in URL to `https://api.meetingbaas.com/v2/meet-sso/sign-in` and Sign-out URL to `https://api.meetingbaas.com/v2/meet-sso/sign-out` in the same SSO profile. Enable \"Use a domain-specific issuer\" and assign the SSO profile to all users.\n    3. Create one or more Workspace users that bots will sign in as, complete the \"Welcome to Workspace\" interactive login for each, and set language to \"English (United States)\".\n    4. Add `meet_logins` (one per Workspace user) referencing this `workspace_id`.\n    5. Optionally call `POST /v2/meet-workspaces/:workspace_id/verify` to check the stored configuration (certificate, key, logins). It does not test the Google Admin console setup.\n\n    **Security:** The cert and key are encrypted at rest using AES-256-GCM. `private_key_pem` is never echoed in any response — including subsequent GETs. If you need it back, you must rotate via PATCH.\n\n    **Per-team uniqueness:** Each `domain` may exist at most once per team. Attempting to create a duplicate returns 409.\n\n    **Error Scenarios:**\n    - `409 Conflict`: A workspace for this `domain` already exists.\n    - `422 Unprocessable Entity`: Invalid cert/key (parse failure or modulus mismatch); both `generate_keypair` and `cert_pem` provided; neither provided.",
         "operationId": "createMeetWorkspace",
         "requestBody": {
           "content": {
@@ -26251,6 +27861,264 @@
           }
         },
         "summary": "Update a meet workspace",
+        "tags": [
+          "Meet Workspaces"
+        ]
+      }
+    },
+    "/v2/meet-workspaces/{workspace_id}/verify": {
+      "post": {
+        "description": "Check the configuration we store for a meet workspace. Read-only: nothing on the workspace or its logins is changed.\n\n    **Checks, returned in this order:**\n    - `certificate_valid`: the stored certificate decrypts and parses as X.509.\n    - `key_matches_certificate`: the stored private key belongs to the stored certificate.\n    - `certificate_not_expired`: the certificate is within its validity period (`warn` when it expires within 30 days).\n    - `workspace_active`: the workspace `state` is `active`.\n    - `has_active_login`: at least one login on the workspace has `state` `active`.\n    - `logins_match_domain`: every login email is on the workspace `domain` or a subdomain of it (`warn` otherwise).\n\n    Each check has a `status` of `pass`, `fail` or `warn` and a `message`. `ok` is `true` when no check has status `fail`; warnings do not affect it.\n\n    **What it cannot detect:** This endpoint makes no call to Google, so it cannot see problems in the Google Admin console: the certificate not uploaded to the SSO profile, the SSO profile not assigned to the user, or the \"Welcome to Workspace\" flow not completed. A response with `ok: true` means the stored configuration is consistent, not that a bot will sign in.\n\n    Returns 404 if the workspace is not found or does not belong to your team.",
+        "operationId": "verifyMeetWorkspace",
+        "parameters": [
+          {
+            "description": "The unique identifier (UUID) of the meet workspace",
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "checks": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "enum": [
+                                  "certificate_valid",
+                                  "key_matches_certificate",
+                                  "certificate_not_expired",
+                                  "workspace_active",
+                                  "has_active_login",
+                                  "logins_match_domain"
+                                ],
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "pass",
+                                  "fail",
+                                  "warn"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "status",
+                              "message"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "last_error": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "at": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "message": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "message",
+                                "at"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "logins": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "active": {
+                              "type": "number"
+                            },
+                            "total": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "active"
+                          ],
+                          "type": "object"
+                        },
+                        "ok": {
+                          "description": "True when no check has status `fail`. Warnings do not affect it.",
+                          "type": "boolean"
+                        },
+                        "verified_at": {
+                          "type": "string"
+                        },
+                        "workspace_id": {
+                          "description": "The unique identifier (UUID) of the meet workspace",
+                          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "workspace_id",
+                        "ok",
+                        "checks",
+                        "logins",
+                        "last_error",
+                        "verified_at"
+                      ],
+                      "type": "object"
+                    },
+                    "success": {
+                      "enum": [
+                        true
+                      ],
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request - Invalid input or validation error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found - Meet workspace not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "description": "Rate Limited - Exceeded rate limit",
+                  "properties": {
+                    "code": {
+                      "description": "Error code for programmatic handling",
+                      "type": "string"
+                    },
+                    "details": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Additional error details (string or null)"
+                    },
+                    "error": {
+                      "description": "Human-readable error message",
+                      "type": "string"
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Human-readable error message"
+                    },
+                    "retryAfter": {
+                      "description": "Number of seconds to wait before retrying",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991,
+                      "type": "integer"
+                    },
+                    "statusCode": {
+                      "description": "HTTP status code",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991,
+                      "type": "integer"
+                    },
+                    "success": {
+                      "default": false,
+                      "enum": [
+                        false
+                      ],
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "error",
+                    "code",
+                    "statusCode"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Rate Limited - Exceeded rate limit"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error - Unexpected server error"
+          }
+        },
+        "summary": "Verify a meet workspace",
         "tags": [
           "Meet Workspaces"
         ]

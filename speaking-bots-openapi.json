@@ -1868,7 +1868,7 @@
   "info": {
     "description": "API for deploying AI-powered speaking agents in video meetings. Combines MeetingBaas for meeting connectivity with Pipecat for voice AI processing.",
     "title": "Speaking Meeting Bot API",
-    "version": "2026-11-09-v0.3.5"
+    "version": "2026-12-07-v0.3.6"
   },
   "openapi": "3.1.0",
   "paths": {

@@ -228,6 +228,51 @@ Each `email` may exist at most once per team (`409 Conflict` on duplicates). An 
 
 Repeat for each user. Logins sharing an `email_group` form a round-robin pool — add more logins to increase concurrent capacity (each login handles up to 20 concurrent sessions by default).
 
+## Check your configuration
+
+Before sending bots, ask the API to check what it stores for the workspace:
+
+```bash
+curl -X POST "https://api.meetingbaas.com/v2/meet-workspaces/WORKSPACE-ID/verify" \
+     -H "x-meeting-baas-api-key: YOUR-API-KEY"
+```
+
+```json
+{
+  "success": true,
+  "data": {
+    "workspace_id": "123e4567-e89b-12d3-a456-426614174000",
+    "ok": true,
+    "checks": [
+      { "name": "certificate_valid", "status": "pass", "message": "..." },
+      { "name": "key_matches_certificate", "status": "pass", "message": "..." },
+      { "name": "certificate_not_expired", "status": "warn", "message": "..." },
+      { "name": "workspace_active", "status": "pass", "message": "..." },
+      { "name": "has_active_login", "status": "pass", "message": "..." },
+      { "name": "logins_match_domain", "status": "pass", "message": "..." }
+    ],
+    "logins": { "total": 3, "active": 3 },
+    "last_error": null,
+    "verified_at": "2025-01-15T10:30:00Z"
+  }
+}
+```
+
+| Check | Passes when |
+|-------|-------------|
+| `certificate_valid` | The stored certificate can be read as an X.509 certificate |
+| `key_matches_certificate` | The stored private key belongs to the stored certificate |
+| `certificate_not_expired` | The certificate is within its validity period (`warn` when it expires within 30 days) |
+| `workspace_active` | The workspace `state` is `active` |
+| `has_active_login` | At least one login on the workspace is `active` |
+| `logins_match_domain` | Every login email is on the workspace `domain` or one of its subdomains (`warn` otherwise) |
+
+Each check has a `status` of `pass`, `fail` or `warn`. `ok` is `true` when no check fails, and warnings do not affect it. The call is read-only: nothing on the workspace or its logins is changed.
+
+<Callout type="warn">
+This endpoint does not contact Google. It cannot see problems in the Google Admin Console: a certificate that was not uploaded to the SSO profile, a profile not assigned to the user, or a "Welcome to Workspace" flow that was never completed. `ok: true` means the stored configuration is consistent, not that a bot will sign in.
+</Callout>
+
 ## You're ready
 
 With at least one **active** workspace and one **active** login, you can send authenticated bots. Continue to [Sending Authenticated Bots](/docs/api-v2/authenticated-bots/meet/sending-authenticated-bots).
@@ -240,7 +285,7 @@ Rotate a workspace's certificate and key by sending **both** `cert_pem` and `pri
 
 ### Re-enabling an invalid resource
 
-When a workspace or login flips to `invalid`, fix the underlying cause (re-upload a matching cert, complete a user's interactive "Welcome to Workspace" login — temporarily removing it from the SSO scope if needed, un-suspend the account), then re-enable it with a `PATCH` (`PATCH /v2/meet-workspaces/{workspace_id}` or `PATCH /v2/meet-logins/{credential_id}`). Check `last_error_message` for the reason.
+When a workspace or login flips to `invalid`, fix the underlying cause (re-upload a matching cert, complete a user's interactive "Welcome to Workspace" login — temporarily removing it from the SSO scope if needed, un-suspend the account), then re-enable it with a `PATCH` (`PATCH /v2/meet-workspaces/{workspace_id}` or `PATCH /v2/meet-logins/{credential_id}`). Check `last_error_message` for the reason, and run [`POST /v2/meet-workspaces/{workspace_id}/verify`](#check-your-configuration) to confirm the stored configuration is consistent before re-enabling. You are notified of a disabled workspace through the [`meet_workspace.invalidated`](/docs/api-v2/webhooks#meet_workspaceinvalidated) webhook.
 
 ### Deleting a workspace
 

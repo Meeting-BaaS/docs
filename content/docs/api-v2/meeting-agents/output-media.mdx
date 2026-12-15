@@ -1,0 +1,213 @@
+---
+title: Output Media
+description: Show a webpage as the bot's camera, use its audio as the bot's voice, and let it hear the meeting
+icon: MonitorPlay
+---
+
+With output media, a webpage you host becomes the bot's camera and voice. Participants see the page as the bot's video, hear whatever the page plays, and the page hears the meeting through its microphone.
+
+Use it for AI agents with an animated avatar, live dashboards or slides the bot presents, or any interactive experience you can build as a webpage. New to meeting agents? Start with the [overview](/docs/api-v2/meeting-agents/overview).
+
+<Callout type="info">
+Output media is available for **Google Meet** and **Microsoft Teams** bots.
+</Callout>
+
+## Sending a bot with output media
+
+Add `output_media` to your bot creation request:
+
+<Tabs items={['Bash', 'Python', 'JavaScript']}>
+  <Tab value="Bash">
+    ```bash
+    curl -X POST "https://api.meetingbaas.com/v2/bots" \
+         -H "Content-Type: application/json" \
+         -H "x-meeting-baas-api-key: YOUR-API-KEY" \
+         -d '{
+               "meeting_url": "https://meet.google.com/abc-defg-hij",
+               "bot_name": "AI Assistant",
+               "output_media": {
+                 "camera": {
+                   "kind": "webpage",
+                   "config": {
+                     "url": "https://agent.example.com/session?token=SHORT-LIVED-TOKEN"
+                   }
+                 }
+               }
+             }'
+    ```
+  </Tab>
+  <Tab value="Python">
+    ```python
+    import requests
+
+    url = "https://api.meetingbaas.com/v2/bots"
+    headers = {
+        "Content-Type": "application/json",
+        "x-meeting-baas-api-key": "YOUR-API-KEY",
+    }
+    data = {
+        "meeting_url": "https://meet.google.com/abc-defg-hij",
+        "bot_name": "AI Assistant",
+        "output_media": {
+            "camera": {
+                "kind": "webpage",
+                "config": {
+                    "url": "https://agent.example.com/session?token=SHORT-LIVED-TOKEN"
+                }
+            }
+        }
+    }
+    response = requests.post(url, json=data, headers=headers)
+    print(response.json())
+    ```
+  </Tab>
+  <Tab value="JavaScript">
+    ```javascript
+    fetch("https://api.meetingbaas.com/v2/bots", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-meeting-baas-api-key": "YOUR-API-KEY",
+      },
+      body: JSON.stringify({
+        meeting_url: "https://meet.google.com/abc-defg-hij",
+        bot_name: "AI Assistant",
+        output_media: {
+          camera: {
+            kind: "webpage",
+            config: {
+              url: "https://agent.example.com/session?token=SHORT-LIVED-TOKEN"
+            }
+          }
+        }
+      }),
+    })
+      .then((response) => response.json())
+      .then((data) => console.log(data.data.bot_id))
+      .catch((error) => console.error("Error:", error));
+    ```
+  </Tab>
+</Tabs>
+
+`output_media` works the same way for [scheduled bots](/docs/api-v2/getting-started/sending-a-bot) (`POST /v2/bots/scheduled`) and [calendar bots](/docs/api-v2/getting-started/calendars), and can be changed or removed with the update endpoints until the bot joins.
+
+### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `output_media.camera.kind` | `"webpage"` | What the camera shows. Only `webpage` is supported |
+| `output_media.camera.config.url` | `string` | The page to show. Must be `https://` on a public host, at most 4096 characters |
+
+The page opens when the bot starts, before it is admitted, and keeps running until the bot leaves the meeting. The bot joins with its camera off and turns it on as soon as your page is on screen.
+
+### Rules
+
+- **Google Meet and Microsoft Teams only.** Zoom bots are refused.
+- **HTTPS on a public host.** `localhost`, private IP addresses and internal host names are refused.
+- **Not with `bot_image`.** The page is the bot's camera.
+- **Not with `streaming_config.input_url`.** The page is the bot's voice. Receiving the meeting audio with `streaming_config.output_url` still works.
+
+<Callout type="warn">
+The URL is stored with the bot and returned by `GET /v2/bots/{bot_id}` until you [delete the bot's data](/docs/api-v2/reference/bots/deleteBotData). If your page needs a token, put a short-lived, single-session token in the URL, never a long-lived API key.
+</Callout>
+
+## What your page gets
+
+| | |
+|---|---|
+| **Screen** | 1280x720, full screen with no browser frame. Everything on it is the bot's camera, sent at 15 frames per second |
+| **Meeting audio** | `navigator.mediaDevices.getUserMedia({ audio: true })` returns what the bot hears: the other participants. Your page's own voice is not in it. Permission is already granted: no prompt, no click. 48 kHz stereo |
+| **Bot's voice** | Whatever the page plays: `<audio>`, Web Audio or WebRTC. Autoplay with sound is allowed |
+| **Network** | The public internet. Private networks and IPv6 are not reachable |
+| **Resources** | About one CPU core and 2 GB of memory, no GPU. A page that uses more memory is stopped |
+
+Your page runs in a recent Chromium, so standard web APIs work as they do in Chrome.
+
+### Not available
+
+These are switched off, so don't build on them: downloads, file pickers, printing, browser extensions, popups (`window.open`), notifications, geolocation, saved passwords and autofill, and `file://` or `chrome://` pages.
+
+## Hearing and speaking
+
+Your page uses the same browser APIs as any web call. A minimal sketch with WebRTC, which most voice-agent services accept:
+
+```html
+<script type="module">
+  // The meeting's audio. Permission is already granted, so this resolves at once.
+  const meeting = await navigator.mediaDevices.getUserMedia({ audio: true })
+
+  // Send it to your voice service...
+  const pc = new RTCPeerConnection()
+  meeting.getAudioTracks().forEach((track) => pc.addTrack(track, meeting))
+
+  // ...and play its replies: whatever the page plays is the bot's voice.
+  pc.ontrack = (event) => {
+    const reply = new Audio()
+    reply.srcObject = event.streams[0]
+    reply.play()
+  }
+
+  // Connect pc to your voice service as its SDK describes.
+</script>
+```
+
+If you use a voice-agent SDK that runs in the browser, it usually does all of this for you: it asks for the microphone, which here is the meeting, and plays the agent's voice.
+
+## Changing what's on screen
+
+The bot shows your page for the whole call, so your page decides what is on screen. To change it, update the page from your own backend, for example over a WebSocket, as you would in any web app. No Meeting BaaS API call is needed.
+
+The URL itself is fixed once the bot has joined. For scheduled and calendar bots you can still change `output_media` with the update endpoints before the bot joins.
+
+## Building a page for output media
+
+- **Start on load.** Nobody can click in the bot's page, so a "Start" button is never pressed. Start your audio, video and connections when the page loads.
+- **Don't use `alert()`, `confirm()` or `prompt()`.** They freeze the page until someone clicks, and nobody will.
+- **Allow `blob:` workers.** If your page sends a Content-Security-Policy, add `blob:` to `worker-src` (for example `worker-src 'self' blob:`). Many audio and voice libraries run in a worker created from a `blob:` URL, and without it your page hears nothing.
+- **Keep it light.** There is no GPU, so heavy WebGL scenes, large videos and high-resolution canvases render slowly. Design for 1280x720.
+- **Call public URLs only.** Everything your page loads or calls must be reachable from the public internet.
+
+## Testing your page
+
+1. **Open it in Chrome** at 1280x720 and check it starts by itself, plays sound without a click, and receives audio from `getUserMedia`.
+2. **Expose a local page** with a tunnel such as [ngrok](https://ngrok.com) or Cloudflare Tunnel, and use the tunnel's `https://` URL as `output_media.camera.config.url`.
+3. **Send a bot** to a test meeting you control and join it yourself to see and hear the bot.
+
+## Troubleshooting
+
+| What you see | Likely cause | What to do |
+|---|---|---|
+| The bot's camera shows an error or sign-in page | The page isn't reachable from the public internet as-is: a stopped tunnel, a login wall, or a cookie the bot doesn't have | Open the exact URL in a private Chrome window. It must load with nothing but the URL, so put any token in the URL |
+| Your agent doesn't hear anyone | A Content-Security-Policy blocks the `blob:` worker your audio library uses, or the page never calls `getUserMedia` | Add `blob:` to `worker-src`, and check the page asks for the microphone on load |
+| Participants don't hear the agent | The page isn't playing audio, or waits for a click to start | Make sure the page plays sound on its own in Chrome, without any click |
+| The page stops responding | An `alert()`, `confirm()` or `prompt()` is open, or the page used more than its memory | Remove dialogs; keep memory use well under 2 GB |
+| The video is slow or choppy | Heavy rendering without a GPU | Simplify animations and WebGL; design for 1280x720 |
+
+## FAQ
+
+**Can the bot turn its camera off while the page runs?**
+No. The page is the bot's camera for the whole call. To show nothing, have the page show a still image or a plain background.
+
+**Does my page hear its own voice?**
+No. The page hears the other participants; Google Meet and Microsoft Teams don't send the bot's own voice back to it.
+
+**Can I test with a page on my laptop?**
+Yes, through a tunnel such as ngrok that gives it a public `https://` URL. `localhost` URLs are refused.
+
+**Does it work on Zoom?**
+Not at the moment. Output media is available for Google Meet and Microsoft Teams.
+
+## Errors
+
+Invalid requests are refused with `400 Bad Request` and one of these messages:
+
+| Message | Fix |
+|---------|-----|
+| `output_media page must be an HTTPS URL` | Use an `https://` URL |
+| `output_media page must be on a public host` | Host the page on a public domain, or expose it with a tunnel |
+| `output_media supports only camera for now` | Send only `output_media.camera` |
+| `output_media is available for Google Meet and Microsoft Teams only` | Use a Google Meet or Microsoft Teams meeting URL |
+| `bot_image cannot be used with output_media: the page is the bot's camera` | Remove `bot_image` |
+| `streaming_config.input_url cannot be used with output_media: the page is the bot's voice` | Remove `streaming_config.input_url` |
+
+For calendar bots, the Zoom check runs per event: Zoom events are skipped and listed in the response's `errors`.

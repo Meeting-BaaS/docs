@@ -42,12 +42,18 @@ _openapi:
       - content: 'data.join_at: ISO 8601 timestamp when the bot should join the meeting'
       - content: 'data.meeting_platform: The platform of the meeting'
       - content: 'data.meeting_url: The URL of the meeting'
+      - content: >-
+          data.output_media: The webpage shown as the bot's camera (null if not
+          set)
       - content: 'data.recording_mode: The recording mode for the bot'
       - content: 'data.status: The current status of the scheduled bot'
       - content: >-
           data.streaming_config: Streaming configuration (null if streaming is
           disabled)
       - content: data.timeout_config
+      - content: >-
+          data.timeout_config.bot_detection: The bot_detection stored for this
+          bot. Null if it was created without it.
       - content: >-
           data.timeout_config.max_recording_duration: Maximum recording duration
           in seconds (null if not set, max 12h)

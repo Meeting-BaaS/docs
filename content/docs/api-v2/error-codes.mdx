@@ -58,6 +58,14 @@ These codes indicate the bot failed due to an error:
 
 **Token Charging:** Only recording tokens are charged (based on waiting room duration).
 
+### `BOT_REJECTED_BY_GOOGLE`
+**Title:** Bot Rejected by Google
+**Description:** Google Meet refused the bot's request to join before anyone in the meeting could admit it. The bot retries from a different network route before reporting this, so the same meeting link may work on a later attempt.
+
+**Token Charging:** No tokens are charged. Nobody in the meeting saw the join request, so no waiting room time is billed.
+
+**Resolution:** Retry the bot. For meetings where this happens repeatedly, use an [authenticated Google Meet bot](/docs/api-v2/authenticated-bots/meet).
+
 ### `CANNOT_JOIN_MEETING`
 **Title:** Cannot Join Meeting  
 **Description:** Cannot join meeting - meeting is not reachable or may not exist.
@@ -73,6 +81,12 @@ These codes indicate the bot failed due to an error:
 ### `STREAMING_SETUP_FAILED`
 **Title:** Streaming Setup Failed  
 **Description:** Failed to set up streaming audio.
+
+### `PROXY_UNAVAILABLE`
+**Title:** Proxy Unavailable
+**Description:** The network route the bot uses to reach the meeting could not be established, and the retries were exhausted.
+
+**Resolution:** This is on our side and usually temporary. Retry the bot, and contact support if it keeps happening.
 
 ### `LOGIN_REQUIRED`
 **Title:** Login Required  
@@ -179,6 +193,40 @@ These errors are specific to Zoom meetings:
 
 **Resolution:** Check your OBF token configuration. If using stored credentials, verify the credential state is "active" via `GET /v2/zoom-credentials/{id}`. If the credential is invalid, prompt the user to re-authorize.
 
+### `BLOCKED_BY_ACCOUNT_ADMIN`
+**Title:** Blocked by Account Admin
+**Description:** The meeting host's organization blocks apps and bots from joining through a Zoom admin policy.
+
+**Resolution:** Ask the host's organization to allow the app, or join with authenticated Zoom credentials (`zoom_config`). See [Zoom authenticated bots](/docs/api-v2/authenticated-bots/zoom).
+
+### `ZOOM_ANONYMOUS_JOIN_NOT_ALLOWED`
+**Title:** Zoom Anonymous Join Not Allowed
+**Description:** The Zoom meeting rejected the bot because it joined anonymously. The host's account blocks anonymous or automated joins.
+
+**Resolution:** Join with a user-authorized Zoom credential, an OBF token or a ZAK token. See [Zoom authenticated bots](/docs/api-v2/authenticated-bots/zoom).
+
+### `ZOOM_PASSCODE_REQUIRED`
+**Title:** Zoom Passcode Required
+**Description:** The Zoom meeting requires a passcode and none was supplied.
+
+**Resolution:** Send the bot with a Zoom join link that contains the passcode.
+
+### `ZOOM_INVALID_PASSCODE`
+**Title:** Zoom Passcode Invalid
+**Description:** Zoom rejected the passcode supplied in the meeting URL.
+
+**Resolution:** Use a valid Zoom join link containing the current passcode.
+
+### `ZOOM_WEBINAR_REGISTRATION_REQUIRED`
+**Title:** Zoom Webinar Registration Required
+**Description:** The Zoom webinar requires registration, which bots cannot complete.
+
+### `ZOOM_LOADING_STALLED`
+**Title:** Zoom Client Did Not Load
+**Description:** The Zoom web client stayed on a loading or connecting screen, so the bot could not reach the meeting. The bot reloads and retries before reporting this. Nothing rejected the bot, so the same meeting link usually works on a later attempt.
+
+**Resolution:** Retry the bot.
+
 ### `RECORDING_START_TIMEOUT`
 **Title:** Recording Start Timeout
 **Description:** Recording privilege was granted by the host, but the recording never started within the expected time. This may indicate an issue with the meeting platform's recording system.
@@ -219,6 +267,46 @@ These errors apply to [authenticated Google Meet bots](/docs/api-v2/authenticate
 
 **Resolution:** Confirm the Workspace user completed its first-time interactive "Welcome to Workspace" login — this must be done in a browser after the account is created and **before** the Legacy SSO profile is assigned to it — and that the account is not suspended, then retry. The login may auto-flip to `invalid`; re-enable it via `PATCH /v2/meet-logins/{credential_id}` after resolving the cause.
 
+## Microsoft Teams Authentication Errors
+
+These errors apply to [authenticated Microsoft Teams bots](/docs/api-v2/authenticated-bots/teams) that sign in with a Microsoft 365 account (`teams_config`).
+
+### `TEAMS_LOGIN_UNAVAILABLE`
+**Title:** Teams Login Unavailable
+**Description:** No active Teams login slot was available when the bot was sent, and `teams_config.fallback` was `fail`.
+
+**Resolution:** Add more logins to the pool, or set `teams_config.fallback` to `anonymous`. Monitor headroom with `GET /v2/teams-logins/utilization`.
+
+### `TEAMS_LOGIN_REQUIRED`
+**Title:** Teams Login Required
+**Description:** The meeting requires sign-in, but the bot was sent without an authenticated identity.
+
+**Resolution:** Register Teams logins for your team and pass `teams_config` when creating the bot.
+
+### `TEAMS_LOGIN_FAILED_INVALID_CREDENTIALS`
+**Title:** Teams Login Invalid Credentials
+**Description:** Microsoft rejected the account's email or password. The login is disabled automatically.
+
+**Resolution:** Update the credentials via `PATCH /v2/teams-logins/{credential_id}`, then re-activate the login.
+
+### `TEAMS_LOGIN_FAILED_MFA_REQUIRED`
+**Title:** Teams Login MFA Required
+**Description:** Microsoft asked for multi-factor authentication during sign-in. The login is disabled automatically.
+
+**Resolution:** Exempt the bot account from MFA, for example with a Conditional Access exclusion, then re-activate the login.
+
+### `TEAMS_LOGIN_FAILED_CAPTCHA`
+**Title:** Teams Login Captcha
+**Description:** Microsoft presented a captcha during sign-in that the bot could not pass. The login is disabled automatically.
+
+**Resolution:** Reduce how often the account signs in, or use an account that is exempt from risk-based challenges, then re-activate the login.
+
+### `TEAMS_LOGIN_FAILED_TIMEOUT`
+**Title:** Teams Login Timeout
+**Description:** The Microsoft sign-in did not complete in time. This is usually temporary, caused by network or Microsoft slowness, and the login stays active.
+
+**Resolution:** Retry the bot.
+
 ## System Errors
 
 These errors occur when the system attempts to create a bot instance. For immediate bots, this happens at creation time and the error is returned in the API response. For scheduled and calendar bots, these errors can appear in `bot.failed` webhook events when the bot is being queued to join the meeting (at its scheduled join time).
@@ -252,6 +340,10 @@ These errors occur when the system attempts to create a bot instance. For immedi
 - **Scheduled bots**: When the bot is being queued and another bot already exists for the same meeting URL (error sent via `bot.failed` webhook)
 - **Calendar bots**: When the bot is being queued and another bot already exists for the same meeting URL (error sent via `bot.failed` webhook)
 
+### `TEAM_INACTIVE`
+**Title:** Team Inactive
+**Description:** The team is suspended or deleted, so the bot was not launched.
+
 ## Unknown Error
 
 ### `UNKNOWN_ERROR`
@@ -266,6 +358,7 @@ Different error codes result in different token charges:
 
 - **User-responsible errors** (`BOT_NOT_ACCEPTED`, `TIMEOUT_WAITING_TO_START`): Only recording tokens charged (based on waiting room duration)
 - **Transcription errors** (`TRANSCRIPTION_FAILED`): Recording and streaming tokens charged, transcription tokens not charged
+- **Rejected by Google Meet** (`BOT_REJECTED_BY_GOOGLE`): No tokens charged, including for the time spent trying to join
 - **Other errors**: No tokens charged (reserved tokens are released)
 - **Normal end reasons**: Full tokens charged based on meeting duration and features used
 
@@ -276,7 +369,7 @@ When you receive a `bot.failed` webhook:
 1. Check the `error_code` to understand what went wrong
 2. Review the `error_message` for additional context
 3. For user-responsible errors (`BOT_NOT_ACCEPTED`, `TIMEOUT_WAITING_TO_START`, `WAITING_FOR_AUTHORIZED_USER_TIMEOUT`), ensure meeting settings allow bots and authorized users join promptly
-4. For transcription errors, you can retry transcription using the re-transcribe endpoint
+4. For transcription errors, you can retry transcription using the [retranscribe endpoint](/docs/api-v2/controlling-bots#retry-transcription)
 5. For system errors, check your token balance and daily bot cap
 6. For unknown errors, contact support with the bot ID and error details
 
