@@ -20,6 +20,8 @@ _openapi:
 
               **Keep the buckets private** — artifacts are served through short-lived signed URLs — but they must be reachable from the public internet, because transcription providers fetch audio directly from a signed URL.
 
+              **Interrupted recordings.** While a bot records, it keeps a copy of the recording in progress under `live/` in your logs bucket, so a bot that is interrupted can rejoin or still deliver what it recorded. The copy is deleted once the recording is delivered, and after a few days for a bot that failed.
+
               **Data residency.** By default (`allow_transient_spill: false`) nothing you record ever rests on MeetingBaas storage: if an upload to your bucket fails and retries are exhausted, the artifact is reported as failed and lost rather than parked on our infrastructure. Set it to `true` if you would rather we hold a copy until the upload can be retried.
 
               **Replacing a configuration is safe.** Calling this again supersedes the previous configuration for new bots only. Bots recorded earlier keep resolving to the storage they were written to, so their artifacts stay readable and deletable — nothing is migrated or re-pointed.
@@ -150,6 +152,8 @@ Point MeetingBaas at object storage you own.
     **Two credentials.** The **ingest** key is write-only (`s3:PutObject`, `s3:PutObjectTagging`, `s3:AbortMultipartUpload`) and is the only one that leaves our infrastructure — it is handed to the recording bot, which runs a browser inside your meeting. Scoped this way, a compromised bot can add objects and nothing else. The **service** key (`s3:GetObject`, `s3:ListBucket`, `s3:PutObject`, `s3:DeleteObject`) stays in our API and does everything else: serving your recordings back, writing transcripts, and deleting artifacts when your retention period expires.
 
     **Keep the buckets private** — artifacts are served through short-lived signed URLs — but they must be reachable from the public internet, because transcription providers fetch audio directly from a signed URL.
+
+    **Interrupted recordings.** While a bot records, it keeps a copy of the recording in progress under `live/` in your logs bucket, so a bot that is interrupted can rejoin or still deliver what it recorded. The copy is deleted once the recording is delivered, and after a few days for a bot that failed.
 
     **Data residency.** By default (`allow_transient_spill: false`) nothing you record ever rests on MeetingBaas storage: if an upload to your bucket fails and retries are exhausted, the artifact is reported as failed and lost rather than parked on our infrastructure. Set it to `true` if you would rather we hold a copy until the upload can be retried.
 
