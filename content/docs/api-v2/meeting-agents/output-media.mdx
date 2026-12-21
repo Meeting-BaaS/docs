@@ -173,6 +173,60 @@ The URL itself is fixed once the bot has joined. For scheduled and calendar bots
 2. **Expose a local page** with a tunnel such as [ngrok](https://ngrok.com) or Cloudflare Tunnel, and use the tunnel's `https://` URL as `output_media.camera.config.url`.
 3. **Send a bot** to a test meeting you control and join it yourself to see and hear the bot.
 
+## Debugging your page in a live call
+
+While an output-media bot is in a call, you can open Chrome DevTools on the exact page the bot is showing. You can check the console for errors, watch network requests and WebSocket messages, inspect the page, and see it live, without leaving the meeting.
+
+<Steps>
+<Step>
+### Open the bot in the dashboard
+
+Go to **Bots** in the [dashboard](https://dashboard.meetingbaas.com), open the bot and click **Debug Output Media**. The button is active once the bot is in the call.
+
+<ImageZoom
+  src={'/assets/output-media-debug/1-debug-button.png'}
+  alt="Bot details page in the dashboard with the Debug Output Media button highlighted"
+  width={1378}
+  height={640}
+  className="rounded-lg border"
+/>
+</Step>
+
+<Step>
+### Debug the page
+
+Chrome DevTools opens in a new tab, connected to the bot's page. The live view on the left shows the page as the bot renders it. The panels on the right work as they do in your own Chrome.
+
+<ImageZoom
+  src={'/assets/output-media-debug/2-devtools.png'}
+  alt="Chrome DevTools connected to the bot's output-media page, with the live page on the left and the Elements panel on the right"
+  width={1600}
+  height={843}
+  className="rounded-lg border"
+/>
+</Step>
+
+<Step>
+### Check what participants see
+
+The same page is the bot's camera in the meeting, and its audio is the bot's voice.
+
+<ImageZoom
+  src={'/assets/output-media-debug/3-in-meeting.png'}
+  alt="The output-media page shown as the bot's video tile in a Google Meet call"
+  width={1391}
+  height={706}
+  className="rounded-lg border"
+/>
+</Step>
+</Steps>
+
+<Callout type="info">
+- DevTools is available only while the bot is in the call, and only for bots that belong to your team. It closes when the bot leaves.
+- Anything you do in DevTools happens on the live page, so participants see it too, for example if you reload or change the page.
+- The live view in DevTools updates a few times per second. Participants still see the page at full frame rate.
+</Callout>
+
 ## Troubleshooting
 
 | What you see | Likely cause | What to do |
