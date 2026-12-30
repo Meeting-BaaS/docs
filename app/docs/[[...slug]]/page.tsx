@@ -1,54 +1,40 @@
-import { File, Files, Folder } from '@/components/fumadocs/files';
-import { ServiceIcon } from '@/components/ui/service-icon';
-import {
-  ServiceCardSSR,
-  ServicesCompactSSR,
-  ServicesListSSR,
-} from '@/components/ui/services-list-ssr';
+import { Card, Cards } from '@/components/article/cards';
+import { Callout } from '@/components/article/callout';
+import { DocsPage } from '@/components/article/docs-page';
+import { File, Files, Folder } from '@/components/article/files';
+import { Fold, Folds } from '@/components/article/folds';
+import { Step, Steps } from '@/components/article/steps';
+import { Tab, Tabs } from '@/components/article/tabs';
+import type { PictureName } from '@/components/print/pictures';
 import { owner, repo } from '@/lib/github';
 import { createMetadata } from '@/lib/metadata';
 import { metadataImage } from '@/lib/metadata-image';
+import { sectionTitle } from '@/lib/sections';
 import { openapi, source } from '@/lib/source';
-import { cn } from '@/lib/cn';
 import { useMDXComponents } from '@/mdx-components';
 import { Popup, PopupContent, PopupTrigger } from 'fumadocs-twoslash/ui';
 import { createGenerator } from 'fumadocs-typescript';
 import { AutoTypeTable } from 'fumadocs-typescript/ui';
-import { Accordion, Accordions } from 'fumadocs-ui/components/accordion';
-import { Callout } from 'fumadocs-ui/components/callout';
 import { ImageZoom } from 'fumadocs-ui/components/image-zoom';
-import { Step, Steps } from 'fumadocs-ui/components/steps';
-import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
 import { TypeTable } from 'fumadocs-ui/components/type-table';
-import {
-  DocsBody,
-  DocsDescription,
-  DocsPage,
-  DocsTitle,
-} from 'fumadocs-ui/page';
-import { Card, Cards } from 'fumadocs-ui/components/card';
 import type { MDXComponents } from 'mdx/types';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { type ComponentProps, type FC, type ReactElement } from 'react';
+import type { ComponentProps, FC, ReactElement } from 'react';
 import type { Page } from '@/lib/source';
 
 const generator = createGenerator();
 
-const SECTION_LABELS: Record<string, string> = {
-  api: 'API v1 (legacy)',
-  'api-v2': 'API v2',
-  'typescript-sdk': 'TypeScript SDK',
-  'mcp-servers': 'MCP Servers',
-  'speaking-bots': 'Speaking Bots',
-  'transcript-seeker': 'Transcript Seeker',
-  'self-hosting': 'Self Hosting',
-  'bring-your-own-storage': 'Bring Your Own Storage',
+/** Printed on the first page of each section. */
+const COVERS: Record<string, PictureName> = {
+  'api-v2': 'call',
+  'typescript-sdk': 'word:TS',
+  'mcp-servers': 'word:MCP',
+  'speaking-bots': 'voices',
+  'self-hosting': 'payload',
+  'bring-your-own-storage': 'word:S3',
+  api: 'word:v1',
 };
-
-function sectionLabel(slug: string): string {
-  return SECTION_LABELS[slug] ?? slug.replace(/-/g, ' ') ?? 'Docs';
-}
 
 const parentUrl = (url: string): string => url.slice(0, url.lastIndexOf('/'));
 
@@ -100,9 +86,6 @@ export default async function Page(props: {
   const path = `content/docs/${page.path}`;
   const { body: Mdx, toc, lastModified } = await (page.data as any).load();
 
-  // Service property should now be directly accessible from the schema
-  const serviceKey = page.data.service;
-
   // Use useMDXComponents and merge with page-specific components
   const mdxComponents = useMDXComponents({
     ...((await import('lucide-react')) as unknown as MDXComponents),
@@ -115,8 +98,8 @@ export default async function Page(props: {
     AutoTypeTable: (props: any) => (
       <AutoTypeTable generator={generator} {...props} />
     ),
-    Accordion,
-    Accordions,
+    Accordion: Fold,
+    Accordions: Folds,
     Step,
     Steps,
     File,
@@ -131,72 +114,31 @@ export default async function Page(props: {
       return <CategoryCards page={resolved} from={source} />;
     },
     ImageZoom,
-    // Custom components for services
-    ServicesListSSR,
-    ServicesList: ServicesListSSR,
-    ServicesCompactSSR,
-    ServicesCompact: ServicesCompactSSR,
-    ServiceCardSSR,
-    ServiceCard: ServiceCardSSR,
-    ServiceIcon,
     ...(await import('@/content/docs/api/community-and-support.client')),
   });
 
-  // The top-level content folder drives the section accent (see globals.css)
   const section = params.slug?.[0] ?? '';
-  // HTTP verb, present when the page was generated from the OpenAPI spec
-  const method = (page.data as { _openapi?: { method?: string } })._openapi
-    ?.method;
-  const isReference = Boolean(method) || Boolean(page.data.full);
+  const cover = page.slugs.length === 1 ? COVERS[section] : undefined;
+  // Set on pages generated from the OpenAPI spec. They bring their own headings.
+  const isEndpoint = Boolean(
+    (page.data as { _openapi?: { method?: string } })._openapi?.method,
+  );
 
   return (
     <DocsPage
+      // The first page of a section is named after the section, not "Introduction".
+      title={cover ? sectionTitle(section) : page.data.title}
+      description={page.data.description}
+      above={cover ? undefined : sectionTitle(section)}
+      cover={cover}
       toc={toc}
-      lastUpdate={lastModified}
-      full={page.data.full}
-      tableOfContent={{
-        style: 'clerk',
-        single: false,
-      }}
-      editOnGithub={{
-        repo,
-        owner,
-        sha: 'main',
-        path,
-      }}
+      full={isEndpoint || page.data.full}
+      url={page.url}
+      editUrl={`https://github.com/${owner}/${repo}/blob/main/${path}`}
+      updated={lastModified}
     >
-      <div
-        className={cn(
-          section,
-          'doc-enter-1 mb-1',
-          method ? 'endpoint-head' : 'spine-accent',
-        )}
-      >
-        <p className="meta mb-2 flex items-center gap-2">
-          {serviceKey && (
-            <ServiceIcon serviceKey={serviceKey} className="size-3.5" />
-          )}
-          <span>{sectionLabel(section)}</span>
-          {method && (
-            <>
-              <span className="text-fd-muted-foreground/50">/</span>
-              <span className="endpoint-verb">{method}</span>
-            </>
-          )}
-        </p>
-        <DocsTitle className="text-3xl tracking-[-0.025em]">
-          {page.data.title}
-        </DocsTitle>
-      </div>
-
-      <DocsDescription className="doc-enter-2 mb-8 text-[15px] leading-relaxed">
-        {page.data.description}
-      </DocsDescription>
-
-      <DocsBody className={cn('doc-enter-3', isReference && 'api-reference')}>
-        <Mdx components={mdxComponents} />
-        {page.data.index ? <CategoryCards page={page} from={source} /> : null}
-      </DocsBody>
+      <Mdx components={mdxComponents} />
+      {page.data.index ? <CategoryCards page={page} from={source} /> : null}
     </DocsPage>
   );
 }

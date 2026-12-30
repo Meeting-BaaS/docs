@@ -1,11 +1,20 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { Callout } from 'fumadocs-ui/components/callout';
-import { ReleaseFrame, ReleasesUnavailable } from '@/components/releases/release-frame';
+import type { ReactNode } from 'react';
+import { Callout } from '@/components/article/callout';
+import {
+  ReleaseFrame,
+  ReleasesUnavailable,
+} from '@/components/releases/release-frame';
 import { ReleaseList } from '@/components/releases/release-list';
 import { createMetadata } from '@/lib/metadata';
 import { SECTION_META } from '@/lib/release-sections';
-import { fetchReleases, type Release, VERSIONING_URL } from '@/lib/releases';
+import {
+  fetchReleases,
+  type Release,
+  RELEASES_URL,
+  VERSIONING_URL,
+} from '@/lib/releases';
 
 // Rendered from the live GitHub Releases of the API repository; the data is
 // re-read every RELEASES_REVALIDATE seconds, so there is no build step.
@@ -21,46 +30,56 @@ export const metadata: Metadata = createMetadata({
   openGraph: { url: '/api-v2/releases' },
 });
 
-function Stat({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {
-  return (
-    <div className="rounded-xl border border-fd-border bg-fd-card/60 px-4 py-3">
-      <p className="meta">{label}</p>
-      <p className="mt-1 font-mono text-xl font-semibold text-fd-foreground">{value}</p>
-      {sub && <p className="mt-0.5 text-xs text-fd-muted-foreground">{sub}</p>}
-    </div>
-  );
-}
-
+/** The three things people open this page to check. */
 function Overview({ releases }: { releases: Release[] }) {
   const stable = releases.filter((release) => !release.prerelease);
   const latest = stable[0] ?? releases[0];
   const latestBreaking = stable.find((release) => release.breaking);
   const thisYear = new Date().getUTCFullYear();
   const shippedThisYear = stable.filter(
-    (release) => release.date && new Date(release.date).getUTCFullYear() === thisYear,
+    (release) =>
+      release.date && new Date(release.date).getUTCFullYear() === thisYear,
   ).length;
 
   return (
-    <div className="not-prose my-6 grid gap-3 sm:grid-cols-3">
-      <Stat
-        label="Latest"
-        value={<Link href={latest.href} className="hover:text-fd-primary">{latest.version}</Link>}
-        sub={latest.dateLabel}
-      />
-      <Stat label={`Shipped in ${thisYear}`} value={shippedThisYear} sub={`${releases.length} releases in total`} />
-      <Stat
+    <dl className="not-prose grid gap-6 sm:grid-cols-3">
+      <Fact label="Latest" note={latest.dateLabel}>
+        <Link href={latest.href}>{latest.version}</Link>
+      </Fact>
+      <Fact
+        label={`Shipped in ${thisYear}`}
+        note={`${releases.length} releases in total`}
+      >
+        {shippedThisYear}
+      </Fact>
+      <Fact
         label="Last breaking change"
-        value={
-          latestBreaking ? (
-            <Link href={latestBreaking.href} className="hover:text-fd-primary">
-              {SECTION_META.breaking.emoji} {latestBreaking.version}
-            </Link>
-          ) : (
-            '—'
-          )
-        }
-        sub={latestBreaking ? latestBreaking.dateLabel : 'None so far'}
-      />
+        note={latestBreaking?.dateLabel ?? 'None so far'}
+      >
+        {latestBreaking ? (
+          <Link href={latestBreaking.href}>{latestBreaking.version}</Link>
+        ) : (
+          'None'
+        )}
+      </Fact>
+    </dl>
+  );
+}
+
+function Fact({
+  label,
+  note,
+  children,
+}: {
+  label: string;
+  note: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="border-foreground border-t-[1.5px] pt-3">
+      <dt>{label}</dt>
+      <dd className="font-display my-1 text-4xl tracking-tight">{children}</dd>
+      <dd className="text-muted-foreground text-base">{note}</dd>
     </div>
   );
 }
@@ -72,7 +91,7 @@ export default async function ReleasesPage() {
   }
 
   return (
-    <ReleaseFrame title="Releases" description={description}>
+    <ReleaseFrame title="Releases" description={description} url={RELEASES_URL}>
       {result.status !== 'ok' ? (
         <ReleasesUnavailable />
       ) : result.releases.length === 0 ? (
@@ -82,12 +101,13 @@ export default async function ReleasesPage() {
       ) : (
         <>
           <Overview releases={result.releases} />
-          <p className="text-sm text-fd-muted-foreground">
-            Read straight from the API&apos;s GitHub releases, so a new version shows
-            up here within minutes of shipping. The{' '}
+          <p>
+            Read straight from the API&apos;s GitHub releases, so a new version
+            shows up here within minutes of shipping. The{' '}
             <Link href={VERSIONING_URL}>versioning policy</Link> explains what a
             version number means and how {SECTION_META.breaking.emoji} breaking
-            changes and {SECTION_META.deprecations.emoji} deprecations are announced.
+            changes and {SECTION_META.deprecations.emoji} deprecations are
+            announced.
           </p>
           <ReleaseList releases={result.releases} />
         </>

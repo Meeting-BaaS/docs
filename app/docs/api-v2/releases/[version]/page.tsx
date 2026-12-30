@@ -1,20 +1,19 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Callout } from 'fumadocs-ui/components/callout';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { Callout } from '@/components/article/callout';
 import {
   ReleaseFrame,
   ReleasesUnavailable,
 } from '@/components/releases/release-frame';
-import { ReleaseBadges, SectionChips } from '@/components/releases/release-list';
+import { ReleaseTags, sectionCounts } from '@/components/releases/release-list';
 import { renderReleaseNotes } from '@/components/releases/release-notes';
-import { cn } from '@/lib/cn';
 import { createMetadata } from '@/lib/metadata';
 import {
   fetchReleases,
   headingAnchor,
   neighbours,
-  type Release,
   RELEASES_URL,
   VERSIONING_URL,
 } from '@/lib/releases';
@@ -23,35 +22,6 @@ import {
 export const revalidate = 300;
 
 type Params = { params: Promise<{ version: string }> };
-
-function NeighbourCard({
-  release,
-  direction,
-}: {
-  release?: Release;
-  direction: 'newer' | 'older';
-}) {
-  if (!release) return <div />;
-  return (
-    <Link
-      href={release.href}
-      className={cn(
-        'group flex flex-col gap-1 rounded-xl border border-fd-border bg-fd-card/60 p-4 no-underline transition-colors hover:border-fd-primary/50 hover:bg-fd-card',
-        direction === 'older' && 'items-end text-right',
-      )}
-    >
-      <span className="meta">{direction === 'newer' ? '← Newer' : 'Older →'}</span>
-      <span className="font-mono text-base font-semibold text-fd-foreground">
-        {release.version}
-      </span>
-      {release.headline && (
-        <span className="line-clamp-2 text-sm text-fd-muted-foreground">
-          {release.headline}
-        </span>
-      )}
-    </Link>
-  );
-}
 
 export default async function ReleasePage({ params }: Params) {
   const { version } = await params;
@@ -76,35 +46,25 @@ export default async function ReleasePage({ params }: Params) {
     ? headingAnchor(release.body, /breaking/i)
     : null;
   const isLatest =
-    (result.releases.find((item) => !item.prerelease) ?? result.releases[0])?.slug ===
-    release.slug;
+    (result.releases.find((item) => !item.prerelease) ?? result.releases[0])
+      ?.slug === release.slug;
 
   return (
     <ReleaseFrame
-      title={
-        <span className="inline-flex flex-wrap items-center gap-3">
-          <span className="font-mono">{release.version}</span>
-          {isLatest && (
-            <span className="rounded-full bg-fd-primary px-2.5 py-0.5 align-middle text-xs font-semibold uppercase tracking-wide text-fd-primary-foreground">
-              Latest
-            </span>
-          )}
-        </span>
-      }
+      title={release.version}
       description={release.headline}
-      meta={
+      above={
         <>
-          <span className="text-fd-muted-foreground/50">/</span>
-          <span>Released {release.dateLabel}</span>
+          <Link href={RELEASES_URL}>Releases</Link>, {release.dateLabel}
+          {isLatest && ', the latest'}
         </>
       }
       toc={toc}
-      footer={false}
     >
-      <div className="not-prose -mt-4 mb-8 flex flex-wrap items-center gap-2 empty:hidden">
-        <ReleaseBadges release={release} />
-        <SectionChips release={release} className="ml-auto" />
-      </div>
+      <p className="flex flex-wrap items-center gap-3 empty:hidden">
+        <ReleaseTags release={release} />
+        <span className="text-muted-foreground">{sectionCounts(release)}</span>
+      </p>
 
       {release.breaking ? (
         <Callout type="warn" title="This release contains breaking changes">
@@ -127,15 +87,24 @@ export default async function ReleasePage({ params }: Params) {
 
       {content}
 
-      <div className="not-prose mt-12 grid gap-4 border-t border-fd-border pt-8 sm:grid-cols-2">
-        <NeighbourCard release={newer} direction="newer" />
-        <NeighbourCard release={older} direction="older" />
+      <div className="docs-foot not-prose">
+        <nav aria-label="Newer and older releases">
+          {newer ? (
+            <Link data-card="" href={newer.href}>
+              <ArrowLeft aria-hidden="true" />
+              {newer.version}
+            </Link>
+          ) : (
+            <span />
+          )}
+          {older && (
+            <Link data-card="" href={older.href}>
+              {older.version}
+              <ArrowRight aria-hidden="true" />
+            </Link>
+          )}
+        </nav>
       </div>
-      <p className="not-prose mt-4 text-center text-sm">
-        <Link href={RELEASES_URL} className="text-fd-muted-foreground hover:text-fd-primary">
-          ↩ All releases
-        </Link>
-      </p>
     </ReleaseFrame>
   );
 }

@@ -1,69 +1,39 @@
-import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { cn } from '@/lib/cn';
 import { fetchReleases } from '@/lib/releases';
 import { RELEASES_URL } from '@/lib/release-urls';
 
 /**
- * One quiet line for the API v2 card on the docs home:
- * "LATEST RELEASE  v2.6.16  Per-team status callbacks … · Sep 16, 2026   All releases →"
- *
- * Meant to sit inside a card that is itself a stretched link, so every link
- * here is `relative z-10` to stay clickable above it. Renders nothing when
- * GitHub cannot be read. Server component; the fetch revalidates every 5 min.
+ * One line on the docs home: which API version is current and what it brought.
+ * Left out when GitHub cannot be read. The fetch revalidates every 5 minutes.
  */
-export async function LatestReleaseRow({ className }: { className?: string }) {
+export async function LatestReleaseRow() {
   const result = await fetchReleases();
   if (result.status !== 'ok') return null;
   const latest = result.releases.find((release) => !release.prerelease);
   if (!latest) return null;
 
   return (
-    <div
-      className={cn(
-        'border-hairline flex flex-wrap items-center gap-x-3 gap-y-1 border-t pt-3 text-[13.5px]',
-        className,
-      )}
-    >
-      <span className="meta">Latest release</span>
+    <p className="mt-9 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-lg">
       <Link
         href={latest.href}
-        className={cn(
-          'relative z-10 inline-flex min-w-0 items-center gap-2 no-underline',
-          'text-fd-foreground hover:text-fd-primary',
-        )}
+        className="decoration-primary underline decoration-2 underline-offset-4"
       >
-        <span
-          className={cn(
-            'inline-flex items-center gap-1.5 whitespace-nowrap rounded px-1.5 py-0.5 font-mono text-[12px] font-semibold',
-            latest.breaking
-              ? 'bg-red-500/15 text-red-700 dark:text-red-300'
-              : 'bg-fd-primary/15 text-fd-primary',
-          )}
-          title={latest.breaking ? 'Contains breaking changes' : undefined}
-        >
-          {latest.breaking && (
-            <span aria-hidden className="size-1.5 rounded-full bg-red-500" />
-          )}
-          {latest.version}
-        </span>
-        {latest.headline && (
-          <span className="min-w-0 max-w-[28rem] truncate">{latest.headline}</span>
-        )}
+        {latest.version}
+        {latest.headline && `: ${latest.headline}`}
       </Link>
+      {latest.breaking && <span>Contains breaking changes</span>}
       <time
         dateTime={latest.date ?? undefined}
-        className="text-fd-muted-foreground"
+        className="text-muted-foreground"
       >
-        · {latest.dateLabel}
+        {latest.dateLabel}
       </time>
       <Link
         href={RELEASES_URL}
-        className="text-fd-muted-foreground hover:text-fd-primary relative z-10 ml-auto inline-flex items-center gap-1 no-underline"
+        className="underline underline-offset-4 md:ml-auto"
       >
         All releases
-        <ArrowRight className="size-3.5" />
       </Link>
-    </div>
+    </p>
   );
 }

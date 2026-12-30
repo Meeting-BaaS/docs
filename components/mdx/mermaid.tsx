@@ -4,6 +4,46 @@ import { useEffect, useRef, useState } from 'react';
 import { useTheme } from 'next-themes';
 import mermaid from 'mermaid';
 import { Maximize2, X } from 'lucide-react';
+import { Callout } from '@/components/article/callout';
+
+/** Boxes in the page's second surface, lines in ink, teal for what matters. */
+function diagramColors(dark: boolean) {
+  const ink = dark ? '#f4f9f8' : '#1a2120';
+  const box = dark ? '#2a3534' : '#e0eeeb';
+  const group = dark ? '#222b2a' : '#e9f3f1';
+  const line = dark ? '#a9bab8' : '#4a5e5b';
+  return {
+    primaryColor: '#00dacc',
+    primaryTextColor: '#1a2120',
+    primaryBorderColor: '#00dacc',
+    lineColor: line,
+    secondaryColor: box,
+    secondaryTextColor: ink,
+    secondaryBorderColor: line,
+    tertiaryColor: box,
+    tertiaryTextColor: ink,
+    tertiaryBorderColor: line,
+    background: dark ? '#1a2120' : '#f4f9f8',
+    mainBkg: box,
+    nodeBorder: line,
+    clusterBkg: group,
+    clusterBorder: line,
+    titleColor: ink,
+    edgeLabelBackground: group,
+    nodeTextColor: ink,
+    textColor: ink,
+    actorBkg: box,
+    actorBorder: line,
+    actorTextColor: ink,
+    signalColor: line,
+    signalTextColor: ink,
+    labelBoxBkgColor: box,
+    labelTextColor: ink,
+    noteBkgColor: '#00dacc',
+    noteTextColor: '#1a2120',
+    noteBorderColor: '#00dacc',
+  };
+}
 
 interface MermaidProps {
   chart: string;
@@ -25,49 +65,7 @@ export function Mermaid({ chart, className }: MermaidProps) {
       theme: 'base',
       securityLevel: 'loose',
       fontFamily: 'inherit',
-      themeVariables: isDark
-        ? {
-            // Dark theme
-            primaryColor: '#00dbc6',
-            primaryTextColor: '#0f172a',
-            primaryBorderColor: '#00dbc6',
-            lineColor: '#94a3b8',
-            secondaryColor: '#1e293b',
-            secondaryTextColor: '#f1f5f9',
-            secondaryBorderColor: '#334155',
-            tertiaryColor: '#1e293b',
-            tertiaryTextColor: '#f1f5f9',
-            tertiaryBorderColor: '#334155',
-            background: '#0a0a0a',
-            mainBkg: '#1e293b',
-            nodeBorder: '#334155',
-            clusterBkg: '#1e293b',
-            clusterBorder: '#334155',
-            titleColor: '#f1f5f9',
-            edgeLabelBackground: '#1e293b',
-            nodeTextColor: '#f1f5f9',
-          }
-        : {
-            // Light theme
-            primaryColor: '#00dbc6',
-            primaryTextColor: '#1e293b',
-            primaryBorderColor: '#00dbc6',
-            lineColor: '#64748b',
-            secondaryColor: '#f8fafc',
-            secondaryTextColor: '#1e293b',
-            secondaryBorderColor: '#e2e8f0',
-            tertiaryColor: '#f8fafc',
-            tertiaryTextColor: '#1e293b',
-            tertiaryBorderColor: '#e2e8f0',
-            background: '#ffffff',
-            mainBkg: '#f8fafc',
-            nodeBorder: '#e2e8f0',
-            clusterBkg: '#f8fafc',
-            clusterBorder: '#e2e8f0',
-            titleColor: '#1e293b',
-            edgeLabelBackground: '#ffffff',
-            nodeTextColor: '#1e293b',
-          },
+      themeVariables: diagramColors(isDark),
       flowchart: {
         rankSpacing: 60,
         nodeSpacing: 40,
@@ -87,7 +85,9 @@ export function Mermaid({ chart, className }: MermaidProps) {
         setSvg(svg);
         setError(null);
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to render diagram');
+        setError(
+          err instanceof Error ? err.message : 'Failed to render diagram',
+        );
         console.error('Mermaid render error:', err);
       }
     };
@@ -120,33 +120,32 @@ export function Mermaid({ chart, className }: MermaidProps) {
 
   if (error) {
     return (
-      <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-300">
-        <p className="font-medium">Failed to render diagram</p>
-        <pre className="mt-2 overflow-auto text-sm">{error}</pre>
-      </div>
+      <Callout type="error" title="This diagram could not be drawn">
+        <pre className="overflow-auto text-sm">{error}</pre>
+      </Callout>
     );
   }
 
   const diagramContent = (
     <div
-      className="[&_svg]:mx-auto [&_svg]:max-w-full [&_svg]:h-auto [&_.node_rect]:rx-2"
+      className="[&_.node_rect]:rx-2 [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full"
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   );
 
   if (isFullscreen) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-fd-background/95 backdrop-blur-sm">
+      <div className="bg-background fixed inset-0 z-50 flex items-center justify-center">
         <button
           onClick={() => setIsFullscreen(false)}
-          className="absolute top-4 right-4 p-2 rounded-lg bg-fd-muted hover:bg-fd-accent transition-colors z-10"
+          className="bg-fd-muted hover:bg-fd-accent absolute top-4 right-4 z-10 rounded-full p-2 transition-colors"
           aria-label="Close fullscreen"
         >
-          <X className="w-6 h-6" />
+          <X className="h-6 w-6" />
         </button>
         <div
           ref={containerRef}
-          className="w-full h-full overflow-auto p-8 flex items-center justify-center [&_svg]:w-[90vw] [&_svg]:h-auto [&_svg]:max-h-[90vh]"
+          className="flex h-full w-full items-center justify-center overflow-auto p-8 [&_svg]:h-auto [&_svg]:max-h-[90vh] [&_svg]:w-[90vw]"
           dangerouslySetInnerHTML={{ __html: svg }}
         />
       </div>
@@ -157,10 +156,10 @@ export function Mermaid({ chart, className }: MermaidProps) {
     <div className={`group relative my-6 ${className || ''}`}>
       <button
         onClick={() => setIsFullscreen(true)}
-        className="absolute top-2 right-2 p-1.5 rounded-md bg-fd-muted/80 hover:bg-fd-accent opacity-0 group-hover:opacity-100 transition-opacity z-10"
+        className="bg-fd-muted/80 hover:bg-fd-accent absolute top-2 right-2 z-10 rounded-md p-1.5 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
         aria-label="View fullscreen"
       >
-        <Maximize2 className="w-4 h-4" />
+        <Maximize2 className="h-4 w-4" />
       </button>
       <div ref={containerRef} className="overflow-x-auto">
         {diagramContent}

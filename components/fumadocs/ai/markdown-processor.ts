@@ -44,13 +44,13 @@ export function createProcessor(): Processor {
   }
 
   const themes = {
-    light: 'vitesse-light',
-    dark: 'vitesse-dark',
+    light: 'vesper',
+    dark: 'vesper',
   };
 
   const rehypeShiki = createHighlighter({
     langs: [],
-    themes: Object.values(themes),
+    themes: ['vesper'],
     engine: createJavaScriptRegexEngine(),
   }).then((highlighter) => {
     return rehypeShikiFromHighlighter(highlighter, {

@@ -43,8 +43,8 @@ export default defineConfig({
       langs: ['ts', 'js', 'html', 'tsx', 'mdx', 'mermaid'],
       inline: 'tailing-curly-colon',
       themes: {
-        light: 'catppuccin-latte',
-        dark: 'catppuccin-mocha',
+        light: 'vesper',
+        dark: 'vesper',
       },
       transformers: [
         ...(rehypeCodeDefaultOptions.transformers ?? []),

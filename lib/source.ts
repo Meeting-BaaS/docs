@@ -1,31 +1,36 @@
 import { docs } from '@/.source/server';
 import type { InferMetaType, InferPageType } from 'fumadocs-core/source';
 import { loader } from 'fumadocs-core/source';
-import { openapiPlugin, createOpenAPI } from 'fumadocs-openapi/server';
+import { createOpenAPI } from 'fumadocs-openapi/server';
 import { createAPIPage } from 'fumadocs-openapi/ui';
-import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons';
+import {
+  renderOperationLayout,
+  renderWebhookLayout,
+} from '@/components/openapi/layouts';
+import { methodNames } from './method-names';
 
 export const source = loader({
   baseUrl: '/',
   source: docs.toFumadocsSource(),
-  plugins: [lucideIconsPlugin(), openapiPlugin()],
+  plugins: [methodNames()],
 });
 
 const openapiServer = createOpenAPI({
   proxyUrl: 'https://proxy.meetingbaas.com/api/',
-  input: ['./openapi.json', './openapi-v2.json', './speaking-bots-openapi.json'],
+  input: [
+    './openapi.json',
+    './openapi-v2.json',
+    './speaking-bots-openapi.json',
+  ],
 });
 
 export const openapi = {
   server: openapiServer,
   createProxy: openapiServer.createProxy,
   APIPage: createAPIPage(openapiServer, {
-    shikiOptions: {
-      themes: {
-        dark: 'vesper',
-        light: 'vitesse-light',
-      },
-    },
+    // Code sits on ink in both themes, so both use the dark one.
+    shikiOptions: { themes: { dark: 'vesper', light: 'vesper' } },
+    content: { renderOperationLayout, renderWebhookLayout },
   }),
 };
 

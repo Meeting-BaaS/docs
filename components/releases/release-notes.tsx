@@ -1,10 +1,15 @@
 import { createCompiler } from '@fumadocs/mdx-remote';
-import { Callout } from 'fumadocs-ui/components/callout';
+import { Callout } from '@/components/article/callout';
+import { CodeFigure } from '@/components/article/code-figure';
 import defaultMdxComponents from 'fumadocs-ui/mdx';
 import type { TableOfContents } from 'fumadocs-core/toc';
 import type { MDXComponents } from 'mdx/types';
-import { Children, isValidElement, type ComponentProps, type ReactNode } from 'react';
-import { cn } from '@/lib/cn';
+import {
+  Children,
+  isValidElement,
+  type ComponentProps,
+  type ReactNode,
+} from 'react';
 import { classifyHeading, SECTION_META } from '@/lib/release-sections';
 
 /**
@@ -18,8 +23,8 @@ const compiler = createCompiler({
   rehypeCodeOptions: {
     lazy: true,
     themes: {
-      light: 'catppuccin-latte',
-      dark: 'catppuccin-mocha',
+      light: 'vesper',
+      dark: 'vesper',
     },
   },
 });
@@ -27,35 +32,25 @@ const compiler = createCompiler({
 function textOf(node: ReactNode): string {
   return Children.toArray(node)
     .map((child) => {
-      if (typeof child === 'string' || typeof child === 'number') return String(child);
-      if (isValidElement<{ children?: ReactNode }>(child)) return textOf(child.props.children);
+      if (typeof child === 'string' || typeof child === 'number')
+        return String(child);
+      if (isValidElement<{ children?: ReactNode }>(child))
+        return textOf(child.props.children);
       return '';
     })
     .join('');
 }
 
-/** Section headings get their emoji marker; the anchor id from rehype is kept. */
+/** Section headings keep their emoji, so breaking changes are easy to spot. */
 function sectionHeading(level: 'h2' | 'h3') {
   const Default = defaultMdxComponents[level] ?? level;
   return function SectionHeading(props: ComponentProps<'h2'>) {
     const key = classifyHeading(textOf(props.children));
     if (key === 'other') return <Default {...props} />;
-    const meta = SECTION_META[key];
     return (
       <Default {...props}>
-        <span className="inline-flex items-center gap-3 align-middle">
-          <span
-            aria-hidden
-            className={cn(
-              'inline-flex shrink-0 items-center justify-center rounded-lg ring-1 ring-inset',
-              level === 'h2' ? 'size-9 text-lg' : 'size-7 text-sm',
-              meta.marker,
-            )}
-          >
-            {meta.emoji}
-          </span>
-          <span>{props.children}</span>
-        </span>
+        <span aria-hidden="true">{SECTION_META[key].emoji} </span>
+        {props.children}
       </Default>
     );
   };
@@ -63,6 +58,7 @@ function sectionHeading(level: 'h2' | 'h3') {
 
 const components: MDXComponents = {
   ...defaultMdxComponents,
+  pre: CodeFigure,
   h2: sectionHeading('h2'),
   h3: sectionHeading('h3'),
 };
@@ -73,7 +69,7 @@ export async function renderReleaseNotes(
   if (!markdown.trim()) {
     return {
       content: (
-        <p className="text-fd-muted-foreground">
+        <p className="text-muted-foreground">
           No release notes were written for this version.
         </p>
       ),

@@ -1,10 +1,10 @@
-import { Body } from '@/app/layout.client';
-import { AISearchTrigger } from '@/components/fumadocs/ai';
+import { AskAIHost } from '@/components/shell/ask-ai';
+import { Dock } from '@/components/shell/dock';
+import { jetBrainsMono, sofiaSans, youngSerif } from '@/lib/fonts';
 import { baseUrl, createMetadata } from '@/lib/metadata';
+import { getSections } from '@/lib/sections';
+import { source } from '@/lib/source';
 import '@/styles/globals.css';
-import { GeistMono } from 'geist/font/mono';
-import { GeistSans } from 'geist/font/sans';
-import { MessageCircle } from 'lucide-react';
 import type { Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { Providers } from './providers';
@@ -20,8 +20,8 @@ export const metadata = createMetadata({
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#0A0A0A' },
-    { media: '(prefers-color-scheme: light)', color: '#fff' },
+    { media: '(prefers-color-scheme: dark)', color: '#1a2120' },
+    { media: '(prefers-color-scheme: light)', color: '#f4f9f8' },
   ],
 };
 
@@ -29,21 +29,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${GeistSans.variable} ${GeistMono.variable}`}
+      className={`${sofiaSans.variable} ${youngSerif.variable} ${jetBrainsMono.variable}`}
       suppressHydrationWarning
     >
-      <Body>
+      <body className="font-sans">
         <Providers>
-          {/* <Banner id="meetingbaas-chat" variant="rainbow">
-            <strong>MeetingBaas Chat is now available!</strong> &mdash; <a href="https://chat.meetingbaas.com" className="underline hover:text-blue-300">https://chat.meetingbaas.com</a>
-          </Banner> */}
           {children}
-          <AISearchTrigger>
-            <MessageCircle className="size-4" />
-            Ask AI
-          </AISearchTrigger>
+          <Dock tree={source.pageTree} sections={getSections()} />
+          <AskAIHost />
         </Providers>
-      </Body>
+      </body>
     </html>
   );
 }
