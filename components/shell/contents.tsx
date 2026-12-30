@@ -41,16 +41,17 @@ export function Contents({ tree, sections }: ContentsProps) {
       pathname === section.url || pathname.startsWith(`${section.url}/`),
   );
 
-  // Long sections open with the current page in view.
+  // Long sections keep the current page in view, however the reader got there.
   useEffect(() => {
     const column = nav.current?.closest('[data-scroll]');
     const active = nav.current?.querySelector('[aria-current="page"]');
     if (!column || !active) return;
     const offset =
       active.getBoundingClientRect().top - column.getBoundingClientRect().top;
-    if (offset > column.clientHeight * 0.7)
+    if (offset < 0 || offset > column.clientHeight * 0.8) {
       column.scrollTop += offset - column.clientHeight / 3;
-  }, []);
+    }
+  }, [pathname]);
 
   return (
     <nav ref={nav} aria-label="Documentation" className="contents-nav">
