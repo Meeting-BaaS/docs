@@ -107,7 +107,7 @@ export default function DocsHome() {
         </div>
       </section>
 
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         {START_HERE.map((step) => (
           <Card
             key={step.n}
@@ -123,7 +123,7 @@ export default function DocsHome() {
         ))}
       </div>
 
-      <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {/* v2 is what we want people to read. It takes the full first row. It
             also holds links to releases, so its title is the link, stretched
             over the card. */}
