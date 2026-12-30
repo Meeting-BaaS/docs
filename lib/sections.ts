@@ -1,28 +1,30 @@
+import type { ReactNode } from 'react';
 import { source } from '@/lib/source';
 
-/** Sections that keep their pages but are not listed anywhere. */
+/** Sections that keep their pages but no longer earn a top-level tab. */
 const HIDDEN = new Set(['transcript-seeker']);
 
 export interface Section {
   slug: string;
   url: string;
   title: string;
+  icon?: ReactNode;
 }
 
-const SHORT_TITLES: Record<string, string> = {
+const SECTION_LABELS: Record<string, string> = {
   api: 'API v1 (legacy)',
   'api-v2': 'API v2',
   'typescript-sdk': 'TypeScript SDK',
-  'mcp-servers': 'MCP servers',
-  'speaking-bots': 'Speaking bots',
+  'mcp-servers': 'MCP Servers',
+  'speaking-bots': 'Speaking Bots',
   'transcript-seeker': 'Transcript Seeker',
-  'self-hosting': 'Self-hosting',
-  'bring-your-own-storage': 'Your own storage',
+  'self-hosting': 'Self Hosting',
+  'bring-your-own-storage': 'Bring Your Own Storage',
 };
 
 /** What a top-level content folder is called. */
 export function sectionTitle(slug: string): string {
-  return SHORT_TITLES[slug] ?? slug.replaceAll('-', ' ');
+  return SECTION_LABELS[slug] ?? slug.replaceAll('-', ' ');
 }
 
 /** Every listed section, in the order content/docs/meta.json gives them. */
@@ -32,7 +34,12 @@ export function getSections(): Section[] {
     if (node.type !== 'folder') continue;
     const slug = source.getNodeMeta(node)?.path.split('/')[0];
     if (!slug || HIDDEN.has(slug)) continue;
-    sections.push({ slug, url: `/${slug}`, title: sectionTitle(slug) });
+    sections.push({
+      slug,
+      url: `/${slug}`,
+      title: sectionTitle(slug),
+      icon: node.icon,
+    });
   }
   return sections;
 }

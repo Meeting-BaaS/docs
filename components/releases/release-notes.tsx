@@ -10,6 +10,7 @@ import {
   type ComponentProps,
   type ReactNode,
 } from 'react';
+import { cn } from '@/lib/cn';
 import { classifyHeading, SECTION_META } from '@/lib/release-sections';
 
 /**
@@ -41,7 +42,7 @@ function textOf(node: ReactNode): string {
     .join('');
 }
 
-/** Section headings keep their emoji, so breaking changes are easy to spot. */
+/** Section headings get their emoji marker; the anchor id from rehype is kept. */
 function sectionHeading(level: 'h2' | 'h3') {
   const Default = defaultMdxComponents[level] ?? level;
   return function SectionHeading(props: ComponentProps<'h2'>) {
@@ -49,8 +50,18 @@ function sectionHeading(level: 'h2' | 'h3') {
     if (key === 'other') return <Default {...props} />;
     return (
       <Default {...props}>
-        <span aria-hidden="true">{SECTION_META[key].emoji} </span>
-        {props.children}
+        <span className="inline-flex items-center gap-3 align-middle">
+          <span
+            aria-hidden="true"
+            className={cn(
+              'inline-flex size-7 shrink-0 items-center justify-center rounded-md text-sm ring-1 ring-inset',
+              SECTION_META[key].marker,
+            )}
+          >
+            {SECTION_META[key].emoji}
+          </span>
+          <span>{props.children}</span>
+        </span>
       </Default>
     );
   };

@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
         ) {
           return 'I hit a snag while searching the docs. Please try asking again.';
         }
-        return 'The docs assistant is temporarily unavailable. Please try again in a few minutes, or search the docs with ⌘K.';
+        return 'The docs assistant is temporarily unavailable. Please try again in a few minutes, or browse the docs with the search above.';
       },
     });
   } catch (error) {

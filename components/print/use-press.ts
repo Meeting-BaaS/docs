@@ -6,24 +6,19 @@ export function prefersStill(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/** `page` follows the theme, `flood` is its opposite. */
-export type ThemedTone = Tone | 'page' | 'flood';
+/** `page` is the page's own ground, `flood` the darker one that sets a part apart. */
+export type ThemedTone = 'page' | 'flood' | 'teal';
 export type ThemedScene = Omit<Scene, 'tone'> & { tone: ThemedTone };
 
+/** Every ground is dark in the dark theme, so nothing glares. */
+const IN_THEME: Record<'light' | 'dark', Record<ThemedTone, Tone>> = {
+  light: { page: 'paper', flood: 'ink', teal: 'teal' },
+  dark: { page: 'ink', flood: 'deep', teal: 'deep' },
+};
+
 function inTheme(scenes: ThemedScene[], dark: boolean): Scene[] {
-  return scenes.map((scene) => ({
-    ...scene,
-    tone:
-      scene.tone === 'page'
-        ? dark
-          ? 'ink'
-          : 'paper'
-        : scene.tone === 'flood'
-          ? dark
-            ? 'paper'
-            : 'ink'
-          : scene.tone,
-  }));
+  const tones = IN_THEME[dark ? 'dark' : 'light'];
+  return scenes.map((scene) => ({ ...scene, tone: tones[scene.tone] }));
 }
 
 /**

@@ -106,7 +106,7 @@ export default function Find({ open, onOpenChange }: SharedProps) {
     <dialog
       ref={dialog}
       aria-label="Search the docs"
-      className="find tone-flood"
+      className="find"
       onClose={() => onOpenChange(false)}
       onClick={(event) => {
         if (event.target === dialog.current) onOpenChange(false);

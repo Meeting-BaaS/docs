@@ -6,12 +6,10 @@ import { findPath } from 'fumadocs-core/page-tree';
 import type { Folder, Node, Root } from 'fumadocs-core/page-tree';
 import { ChevronDown } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Section } from '@/lib/sections';
 import { cn } from '@/lib/cn';
 
 interface ContentsProps {
   tree: Root;
-  sections: Section[];
 }
 
 const holds = (node: Node, url: string): boolean =>
@@ -21,8 +19,8 @@ const holds = (node: Node, url: string): boolean =>
       (node.index?.url === url ||
         node.children.some((child) => holds(child, url)));
 
-/** The pages of the section being read, and the way to the other sections. */
-export function Contents({ tree, sections }: ContentsProps) {
+/** The pages of the section being read. */
+export function Contents({ tree }: ContentsProps) {
   const pathname = usePathname();
   const nav = useRef<HTMLElement>(null);
 
@@ -36,11 +34,6 @@ export function Contents({ tree, sections }: ContentsProps) {
     );
   }, [tree, pathname]);
 
-  const current = sections.find(
-    (section) =>
-      pathname === section.url || pathname.startsWith(`${section.url}/`),
-  );
-
   // Long sections keep the current page in view, however the reader got there.
   useEffect(() => {
     const column = nav.current?.closest('[data-scroll]');
@@ -53,24 +46,10 @@ export function Contents({ tree, sections }: ContentsProps) {
     }
   }, [pathname]);
 
+  if (!root) return null;
   return (
     <nav ref={nav} aria-label="Documentation" className="contents-nav">
-      <details key={pathname} className="contents-sections">
-        <summary>
-          {current?.title ?? 'All sections'}
-          <ChevronDown aria-hidden="true" />
-        </summary>
-        <ul>
-          {sections
-            .filter((section) => section !== current)
-            .map((section) => (
-              <li key={section.url}>
-                <Link href={section.url}>{section.title}</Link>
-              </li>
-            ))}
-        </ul>
-      </details>
-      {root && <Nodes nodes={withIndex(root)} pathname={pathname} />}
+      <Nodes nodes={withIndex(root)} pathname={pathname} />
     </nav>
   );
 }
@@ -88,6 +67,7 @@ function Nodes({ nodes, pathname }: { nodes: Node[]; pathname: string }) {
         if (node.type === 'separator') {
           return (
             <li key={`separator-${index}`} className="contents-title">
+              {node.icon}
               {node.name}
             </li>
           );
@@ -108,6 +88,7 @@ function Nodes({ nodes, pathname }: { nodes: Node[]; pathname: string }) {
               external={node.external}
               aria-current={node.url === pathname ? 'page' : undefined}
             >
+              {node.icon}
               {node.name}
             </Link>
           </li>
@@ -136,8 +117,9 @@ function Group({ folder, pathname }: { folder: Folder; pathname: string }) {
         className={cn('contents-group', active && 'font-semibold')}
         onClick={() => setOpen(!open)}
       >
+        {folder.icon}
         {folder.name}
-        <ChevronDown aria-hidden="true" />
+        <ChevronDown aria-hidden="true" className="contents-arrow" />
       </button>
       {open && <Nodes nodes={withIndex(folder)} pathname={pathname} />}
     </li>

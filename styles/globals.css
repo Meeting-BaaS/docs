@@ -12,8 +12,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ==========================================================================
-   Meeting BaaS design system. Ink on paper, or paper on ink, with teal as the
-   second colour. The same tokens and blocks as meetingbaas.com; the two sites
+   Meeting BaaS design system. The same tokens as meetingbaas.com; the two sites
    ship separately, so a change here belongs there too.
    ========================================================================== */
 
@@ -35,9 +34,6 @@
   --text-color-primary: var(--primary-text);
   --color-flood: var(--flood);
   --color-flood-foreground: var(--flood-foreground);
-  --font-display:
-    var(--font-young-serif), 'Hiragino Mincho ProN', 'Noto Serif JP',
-    'Songti SC', Georgia, serif;
   --font-mono:
     var(--font-jetbrains-mono), ui-monospace, Menlo, Consolas, monospace;
   --color-popover-foreground: var(--popover-foreground);
@@ -59,9 +55,7 @@
   --radius-xl: var(--radius);
   --radius-2xl: var(--radius);
 
-  --font-sans:
-    var(--font-sofia-sans), 'Hiragino Sans', 'Noto Sans JP', system-ui,
-    sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
   --text-color-fd-primary: var(--primary-text);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -69,9 +63,7 @@
 /* What Fumadocs calls the same colours. Set again on every ground, so its
    components follow the ground they sit on. */
 :root,
-.tone-ink,
-.tone-flood,
-.tone-teal {
+.tone-ink {
   --color-fd-background: var(--background);
   --color-fd-foreground: var(--foreground);
   --color-fd-card: var(--surface);
@@ -129,9 +121,13 @@
   --border: var(--hairline);
   --input: var(--hairline);
   --ring: #0b6b65;
+  --delete: #b4232a;
 
   /* Radius */
   --radius: 0.375rem;
+
+  /* How tall the header is: what sticks, sticks below it. */
+  --head: 107px;
 
   --logo-disc: #1a2120;
   --logo-bubble: #00dacc;
@@ -157,8 +153,8 @@
   --primary: #00dacc;
   --primary-foreground: #1a2120;
   --primary-text: #78fff0;
-  --flood: #f4f9f8;
-  --flood-foreground: #1a2120;
+  --flood: #101514;
+  --flood-foreground: #f4f9f8;
 
   --secondary: var(--surface-2);
   --secondary-foreground: var(--foreground);
@@ -171,9 +167,16 @@
   --border: var(--hairline);
   --input: var(--hairline);
   --ring: #78fff0;
+  --delete: #ff8f8f;
 
   --logo-disc: transparent;
   --logo-bubble: #f4f9f8;
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --head: 101px;
+  }
 }
 
 @layer base {
@@ -196,7 +199,6 @@
 
   body {
     @apply !bg-background !text-foreground;
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11', 'ss01';
   }
 
   /* Display type: tight, confident, optically balanced */
@@ -206,13 +208,11 @@
     text-wrap: balance;
   }
 
-  /* The display face has one weight; never let a browser fake a bolder one. */
   h1,
-  h2 {
-    font-family: var(--font-display);
-    font-synthesis: none;
-    font-weight: 400;
-    letter-spacing: -0.03em;
+  h2,
+  h3 {
+    font-weight: 600;
+    letter-spacing: -0.022em;
   }
 
   code,
@@ -286,83 +286,145 @@
    -------------------------------------------------------------------------- */
 
 @layer utilities {
-  /* Breaks an element out of the centred page container, edge to edge. */
-  .full-bleed {
-    width: 100vw;
-    max-width: 100vw;
-    margin-inline: calc(50% - 50vw);
-  }
-
-  /* Content column used inside full-bleed sections. */
   .page-container {
     width: 100%;
-    max-width: 1360px;
+    max-width: 1200px;
     margin-inline: auto;
-    padding-inline: max(1rem, 3vw);
+    padding-inline: clamp(1rem, 3vw, 2rem);
   }
 }
 
 @layer components {
   /* --------------------------------------------------------------------------
-   Shell: the dock, the index and the footer
+   Header: search in the middle, the sections underneath
    -------------------------------------------------------------------------- */
 
-  .dock {
-    position: fixed;
-    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-    left: 50%;
-    z-index: 40;
-    display: flex;
+  .docs-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    border-bottom: 1px solid var(--hairline);
+    background: var(--background);
+  }
+
+  /* Everything lines up on this, in the middle of the screen. */
+  .docs-frame {
+    width: 100%;
+    max-width: 1480px;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 2.4vw, 2rem);
+  }
+
+  .docs-bar {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 32rem) 1fr;
     align-items: center;
-    gap: 2px;
-    max-width: calc(100vw - 20px);
-    padding: 7px;
-    border-radius: 99px;
-    background: var(--flood);
-    color: var(--flood-foreground);
-    box-shadow:
-      0 0 0 1px var(--hairline),
-      0 14px 34px rgb(0 0 0 / 22%);
-    transform: translateX(-50%);
+    gap: 20px;
+    height: 62px;
   }
 
-  .dock-mark {
-    flex: none;
-    margin-right: 4px;
-    border-radius: 99px;
-  }
-
-  .dock-item,
-  .dock-key {
+  .docs-brand {
     display: inline-flex;
     align-items: center;
-    gap: 9px;
-    height: 46px;
-    padding: 0 17px;
-    border-radius: 99px;
+    gap: 10px;
+    justify-self: start;
     font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+
+    & small {
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--surface-3);
+      font-size: 12px;
+      letter-spacing: 0;
+    }
+  }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 40px;
+    padding: 0 10px 0 13px;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--muted-foreground);
+    font-size: 14.5px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+
+    & svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    & kbd {
+      margin-left: auto;
+    }
+
+    &:hover {
+      border-color: var(--primary);
+      color: var(--foreground);
+    }
+  }
+
+  kbd {
+    padding: 2px 6px;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 4px;
+    background: var(--background);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+  }
+
+  .docs-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    justify-self: end;
+  }
+
+  .bar-button,
+  .bar-key {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 13px;
+    border-radius: 6px;
+    font-size: 14.5px;
     font-weight: 500;
     white-space: nowrap;
     cursor: pointer;
-    transition: background 0.2s;
+
+    & svg {
+      width: 17px;
+      height: 17px;
+    }
   }
 
-  .dock-item:hover {
-    background: color-mix(in srgb, currentcolor 13%, transparent);
+  .bar-button:hover {
+    background: var(--surface-2);
   }
 
-  .dock-item[aria-current='page'] {
-    background: color-mix(in srgb, currentcolor 18%, transparent);
+  .bar-button:disabled {
+    opacity: 0.45;
+    cursor: default;
   }
 
-  .dock-icon {
-    justify-content: center;
-    width: 46px;
+  .bar-icon {
+    width: 38px;
     padding: 0;
   }
 
-  .dock-key {
-    margin-left: 5px;
+  .bar-key {
+    margin-left: 6px;
     background: var(--primary);
     color: var(--primary-foreground);
     font-weight: 600;
@@ -372,136 +434,174 @@
     }
   }
 
-  .dock :focus-visible,
-  .site-index :focus-visible {
-    outline-color: var(--primary);
+  .section-tabs {
+    display: flex;
+    gap: 2px;
+    margin-inline: -10px;
+
+    & a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 10px;
+      border-bottom: 2.5px solid transparent;
+      color: var(--muted-foreground);
+      font-size: 14.5px;
+      font-weight: 500;
+      white-space: nowrap;
+
+      &:hover {
+        color: var(--foreground);
+      }
+
+      &[aria-current] {
+        border-color: var(--primary);
+        color: var(--foreground);
+        font-weight: 600;
+
+        & svg {
+          color: var(--primary-text);
+        }
+      }
+    }
+
+    & svg {
+      flex: none;
+      width: 16px;
+      height: 16px;
+    }
   }
 
-  .site-index {
-    width: 100vw;
+  /* All of them still fit beside each other on a small laptop. */
+  @media (min-width: 1024px) and (max-width: 1180px) {
+    .section-tabs {
+      justify-content: space-between;
+      gap: 0;
+
+      & a {
+        gap: 6px;
+        padding: 0 7px;
+        font-size: 13.5px;
+      }
+
+      & svg {
+        width: 14px;
+        height: 14px;
+      }
+    }
+  }
+
+  /* Small screens: one row that says where you are and opens the menu. */
+  .menu-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 44px;
+    border-top: 1px solid var(--hairline);
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+
+    & svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    & span {
+      padding-left: 10px;
+      border-left: 1px solid var(--hairline-strong);
+      color: var(--muted-foreground);
+      font-weight: 500;
+    }
+  }
+
+  /* Panels from the side: the menu on small screens, and the AI. */
+  .side-panel {
+    position: fixed;
+    width: min(460px, 100vw - 32px);
     max-width: none;
     height: 100dvh;
     max-height: none;
     margin: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    background: var(--flood);
-    color: var(--flood-foreground);
-    opacity: 0;
-    transform: translateY(6vh);
-    transition:
-      opacity 0.25s,
-      transform 0.4s var(--ease-out-expo),
-      overlay 0.4s allow-discrete,
-      display 0.4s allow-discrete;
+    overflow: hidden;
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow:
+      0 0 0 1px var(--hairline),
+      0 0 60px rgb(0 0 0 / 30%);
 
     &[open] {
-      opacity: 1;
-      transform: none;
+      display: flex;
+      flex-direction: column;
     }
 
     &::backdrop {
-      background: transparent;
-    }
-
-    & > .page-container {
-      display: grid;
-      grid-template-columns: 1fr 1.35fr;
-      align-content: start;
-      gap: clamp(36px, 5vw, 90px);
-      padding-top: clamp(32px, 6vh, 80px);
-      padding-bottom: 120px;
-    }
-
-    & a:hover {
-      text-decoration: underline;
-      text-decoration-thickness: 2px;
-      text-underline-offset: 0.16em;
+      background: rgb(10 14 13 / 55%);
     }
   }
 
-  @starting-style {
-    .site-index[open] {
-      opacity: 0;
-      transform: translateY(6vh);
-    }
-  }
-
-  .site-index-main {
-    font-family: var(--font-display);
-    font-size: clamp(38px, 5.2vw, 78px);
-    line-height: 1.12;
-    letter-spacing: -0.035em;
-  }
-
-  .site-index-groups {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 34px;
-    padding-top: 0.8vw;
-
-    & h2 {
-      margin-bottom: 10px;
-      font-size: 24px;
-      letter-spacing: -0.015em;
-    }
-
-    & ul {
-      display: grid;
-      gap: 7px;
-      font-size: 17px;
-      line-height: 1.35;
-    }
-  }
-
-  .site-index-foot {
+  .panel-head {
     display: flex;
-    flex-wrap: wrap;
-    grid-column: 1 / -1;
     align-items: center;
     justify-content: space-between;
-    gap: 18px;
-    padding-top: 22px;
-    border-top: 1.5px solid currentcolor;
-    font-size: 17px;
+    gap: 12px;
+    height: 62px;
+    padding: 0 12px 0 20px;
+    border-bottom: 1px solid var(--hairline);
 
-    & ul {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 22px;
-    }
-
-    & [aria-current] {
-      font-weight: 700;
-    }
-  }
-
-  /* Sits exactly where the dock was, so closing needs no hunting. */
-  .site-index-close {
-    position: fixed;
-    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-    left: 50%;
-    transform: translateX(-50%);
-
-    & button {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      height: 60px;
-      padding: 0 28px;
-      border-radius: 99px;
-      background: var(--primary);
-      color: var(--primary-foreground);
-      font-size: 18px;
+    & > :is(p, h2) {
+      font-size: 17px;
       font-weight: 600;
-      cursor: pointer;
+      letter-spacing: -0.02em;
     }
   }
 
-  .site-footer {
-    padding-block: clamp(48px, 6vw, 90px) 130px;
-    background: var(--flood);
-    color: var(--flood-foreground);
+  .menu-panel {
+    inset: 0 auto 0 0;
+    max-width: 360px;
+  }
+
+  .menu-body {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+    padding: 12px 14px 40px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    & .section-tabs {
+      display: grid;
+      gap: 0;
+      margin: 0;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--hairline);
+
+      & a {
+        height: 42px;
+        border: 0;
+        border-radius: 6px;
+
+        &[aria-current] {
+          background: var(--surface-2);
+        }
+      }
+    }
+
+    & .bar-key {
+      height: 44px;
+      margin: 0;
+    }
+  }
+
+  .menu-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    padding: 14px 10px 0;
+    border-top: 1px solid var(--hairline);
+    color: var(--muted-foreground);
+    font-size: 14.5px;
   }
 
   /* The mark. Its disc only shows on light grounds. */
@@ -523,36 +623,56 @@
     }
   }
 
-  @media (max-width: 860px) {
-    .site-index > .page-container {
-      grid-template-columns: minmax(0, 1fr);
+  @media (max-width: 1023px) {
+    .docs-bar {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 12px;
+      height: 56px;
     }
   }
 
-  @media (max-width: 420px) {
-    .dock-item,
-    .dock-key {
-      padding-inline: 14px;
-      font-size: 16px;
+  @media (max-width: 720px) {
+    .docs-bar {
+      grid-template-columns: 1fr auto auto;
+      gap: 2px;
     }
-  }
 
-  @media (prefers-reduced-motion: reduce) {
-    .site-index {
-      transition: none;
+    .docs-brand small {
+      display: none;
+    }
+
+    .search-box {
+      justify-content: center;
+      width: 40px;
+      padding: 0;
+      border-color: transparent;
+      background: transparent;
+      color: inherit;
+
+      & :is(span, kbd) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+    }
+
+    .docs-actions {
+      gap: 0;
+
+      & .bar-button {
+        padding-inline: 10px;
+      }
     }
   }
 
   /* --------------------------------------------------------------------------
-   Grounds. A section can sit on ink, paper or teal whatever the theme; every
-   token inside it follows, so components never need to know where they are.
+   Code sits on ink in both themes
    -------------------------------------------------------------------------- */
 
-  .tone-ink,
-  :root:not(.dark) :is(.tone-flood, .dock, .site-index, .site-footer) {
+  .tone-ink {
     color-scheme: dark;
-    --logo-disc: transparent;
-    --logo-bubble: #f4f9f8;
     --background: #1a2120;
     --foreground: #f4f9f8;
     --surface: #222b2a;
@@ -563,71 +683,8 @@
     --muted-foreground: #a9bab8;
     --primary-text: #78fff0;
     --ring: #78fff0;
-    --live: #ff6b6b;
-  }
-
-  .dark :is(.tone-flood, .dock, .site-index, .site-footer) {
-    color-scheme: light;
-    --logo-disc: #1a2120;
-    --logo-bubble: #00dacc;
-    --background: #f4f9f8;
-    --foreground: #1a2120;
-    --surface: #e9f3f1;
-    --surface-2: #e0eeeb;
-    --surface-3: #d2e5e1;
-    --hairline: rgb(26 33 32 / 18%);
-    --hairline-strong: rgb(26 33 32 / 38%);
-    --muted-foreground: #4a5e5b;
-    --primary-text: #0b6b65;
-    --ring: #0b6b65;
-    --live: #c22f36;
-  }
-
-  .tone-teal {
-    color-scheme: light;
-    --background: #00dacc;
-    --foreground: #1a2120;
-    --surface: #19e4d7;
-    --surface-2: #3cebdf;
-    --surface-3: #5ff2e8;
-    --hairline: rgb(26 33 32 / 26%);
-    --hairline-strong: rgb(26 33 32 / 50%);
-    --muted-foreground: #1a2120;
-    --primary: #1a2120;
-    --primary-foreground: #78fff0;
-    --primary-text: #1a2120;
-    --ring: #1a2120;
-  }
-
-  :is(.tone-ink, .tone-flood, .tone-teal) {
     background: var(--background);
     color: var(--foreground);
-  }
-
-  /* Code always sits on ink, like a slide in a dark room. */
-  .code-panel,
-  .tone-ink {
-    --code-keyword: #8fc4bd;
-    --code-punctuation: #9fb3b0;
-    --code-function: #2fe6d9;
-    --code-constant: #2fe6d9;
-    --code-string: #a6fff5;
-    --code-comment: #93a5a2;
-  }
-
-  .code-panel {
-    padding: 22px 24px;
-    overflow-x: auto;
-    border-radius: 6px;
-    background: #1a2120;
-    color: #f4f9f8;
-    font-family: var(--font-mono);
-    font-size: 14px;
-    line-height: 1.65;
-  }
-
-  .dark .code-panel {
-    background: #101514;
   }
 
   .dark .tone-ink {
@@ -639,29 +696,20 @@
    -------------------------------------------------------------------------- */
 
   .prose-article {
-    font-size: 1.25rem;
-    line-height: 1.65;
-
-    & > * {
-      max-width: 42rem;
-    }
-
-    /* Code, tables and pictures use the room the words leave. */
-    & > :is(figure, table, img, div, .post-code, p:has(> img:only-child)) {
-      max-width: 60rem;
-    }
+    font-size: 1.0625rem;
+    line-height: 1.75;
 
     & > :first-child {
       margin-top: 0;
     }
 
     & > p:first-child {
-      font-size: 1.5rem;
-      line-height: 1.5;
+      font-size: 1.1875rem;
+      line-height: 1.65;
     }
 
     & :is(h2, h3, h4) {
-      scroll-margin-top: 2.5rem;
+      scroll-margin-top: calc(var(--head) + 1.5rem);
 
       & a {
         color: inherit;
@@ -670,16 +718,15 @@
     }
 
     & h2 {
-      margin: 5rem 0 1.25rem;
-      font-size: clamp(2.2rem, 3.8vw, 3.5rem);
-      line-height: 1;
+      margin: 3.5rem 0 1rem;
+      font-size: clamp(1.5rem, 2vw, 1.75rem);
+      line-height: 1.25;
     }
 
     & h3 {
-      margin: 2.75rem 0 0.6rem;
-      font-size: 1.6rem;
-      font-weight: 600;
-      line-height: 1.2;
+      margin: 2.25rem 0 0.6rem;
+      font-size: 1.25rem;
+      line-height: 1.35;
       letter-spacing: -0.015em;
     }
 
@@ -689,10 +736,10 @@
     }
 
     & p {
-      margin-block: 1.1em;
+      margin-block: 1.15em;
     }
 
-    & a:not([data-card]) {
+    & a:not([data-card], .not-prose *) {
       text-decoration: underline;
       text-decoration-color: var(--primary);
       text-decoration-thickness: 2px;
@@ -708,20 +755,20 @@
       font-weight: 650;
     }
 
-    & :is(ul, ol) {
+    & :is(ul, ol):not(.not-prose, .not-prose *) {
       margin-block: 1.1em;
       padding-left: 1.3em;
     }
 
-    & ul {
+    & ul:not(.not-prose, .not-prose *) {
       list-style: disc;
     }
 
-    & ol {
+    & ol:not(.not-prose, .not-prose *) {
       list-style: decimal;
     }
 
-    & li {
+    & li:not(.not-prose *) {
       margin-block: 0.4em;
       padding-left: 0.2em;
 
@@ -731,12 +778,13 @@
     }
 
     & blockquote {
-      margin-block: 2.5rem;
-      font-family: var(--font-display);
-      font-size: clamp(1.8rem, 2.8vw, 2.5rem);
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-      text-wrap: balance;
+      margin-block: 2.25rem;
+      padding-left: 1.25rem;
+      border-left: 3px solid var(--primary);
+      font-size: 1.25rem;
+      font-weight: 500;
+      line-height: 1.5;
+      letter-spacing: -0.012em;
     }
 
     & :not(pre) > code {
@@ -744,7 +792,7 @@
       border-radius: 4px;
       background: var(--surface-2);
       font-family: var(--font-mono);
-      font-size: 0.82em;
+      font-size: 0.86em;
       overflow-wrap: anywhere;
     }
 
@@ -769,8 +817,8 @@
       margin-block: 2.2rem;
       overflow-x: auto;
       border-collapse: collapse;
-      font-size: 1.0625rem;
-      line-height: 1.45;
+      font-size: 0.9375rem;
+      line-height: 1.5;
     }
 
     & :is(th, td) {
@@ -787,29 +835,115 @@
     }
   }
 
+  /* Set closer than a post, because people look things up here rather than read
+   from the top. */
+  .prose-article {
+    font-size: 1rem;
+    line-height: 1.7;
+    overflow-wrap: break-word;
+
+    & > p:first-child {
+      font-size: inherit;
+      line-height: inherit;
+    }
+
+    & :is(h2, h3, h4) {
+      position: relative;
+      display: flex;
+      align-items: baseline;
+      gap: 0.4em;
+
+      /* The link mark Fumadocs puts after a heading. */
+      & > svg {
+        align-self: center;
+        width: 0.7em;
+        height: 0.7em;
+        color: var(--primary-text);
+        opacity: 0;
+      }
+
+      &:hover > svg,
+      & a:focus-visible + svg {
+        opacity: 1;
+      }
+
+      & a:hover {
+        background: none;
+        color: inherit;
+      }
+    }
+
+    & h2 {
+      margin: 2.75rem 0 0.9rem;
+      font-size: 1.5rem;
+    }
+
+    & h3 {
+      margin: 2rem 0 0.5rem;
+      font-size: 1.1875rem;
+    }
+
+    & :is(img, video, table) {
+      margin-block: 1.5rem;
+    }
+
+    & hr {
+      margin-block: 2.5rem;
+      border-top: 1px solid var(--hairline-strong);
+    }
+
+    & :is(th, td) {
+      padding-block: 10px;
+    }
+  }
+
+  /* Diagrams are drawn on white. In the dark theme they are shown with light and dark
+     swapped and their colours kept; screenshots are left alone. */
+  .dark :is(img[src*='how-it-works'], img[src*='architecture']) {
+    filter: invert(0.91) hue-rotate(180deg);
+  }
+
   /* --------------------------------------------------------------------------
    Inside a page
    -------------------------------------------------------------------------- */
 
   .post-aside {
-    margin-block: 2.2rem;
-    padding: 22px 26px;
+    --kind: var(--primary);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+    margin-block: 1.5rem;
+    padding: 14px 18px 14px 15px;
+    border-left: 3px solid var(--kind);
     border-radius: 6px;
+    background: color-mix(in srgb, var(--kind) 9%, var(--background));
 
-    & > :first-child {
+    &[data-kind='warn'] {
+      --kind: #ffc619;
+    }
+
+    &[data-kind='error'] {
+      --kind: #e5484d;
+    }
+
+    & > svg {
+      width: 18px;
+      height: 18px;
+      margin-top: 0.3em;
+    }
+
+    & > div > :first-child {
       margin-top: 0;
     }
 
-    & > :last-child {
+    & > div > :last-child {
       margin-bottom: 0;
     }
   }
 
   .prose-article p.post-aside-title {
-    margin-block: 0 0.4rem;
-    font-family: var(--font-display);
-    font-size: 1.5rem;
-    line-height: 1.15;
+    margin-block: 0 0.2rem;
+    font-weight: 600;
   }
 
   .post-code {
@@ -870,40 +1004,91 @@
     }
   }
 
-  .post-links {
+  .cards {
     display: grid;
-    margin-block: 2.2rem;
-    border-top: 1.5px solid var(--foreground);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+    gap: 12px;
+    margin-block: 1.5rem;
   }
 
-  .post-link {
-    display: grid;
-    gap: 2px;
-    padding: 16px 0;
-    border-bottom: 1px solid var(--hairline-strong);
-    transition: padding 0.2s;
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px 20px;
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    background: var(--surface);
+    transition:
+      border-color 0.2s,
+      background 0.2s;
 
-    &[href]:hover {
-      padding-inline: 16px;
-      background: var(--primary);
-      color: var(--primary-foreground);
+    &:is(a):hover,
+    &:has(.card-link):hover {
+      border-color: var(--primary);
+      background: var(--surface-2);
+
+      & .card-arrow {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    &[data-featured] {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 9%, var(--background));
     }
   }
 
-  .post-link-title {
+  .card-title {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    font-family: var(--font-display);
-    font-size: 1.6rem;
-    line-height: 1.2;
+    gap: 9px;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
 
     & svg {
       flex: none;
-      width: 22px;
-      height: 22px;
+      width: 18px;
+      height: 18px;
+      color: var(--primary-text);
     }
+
+    & .card-arrow {
+      width: 15px;
+      height: 15px;
+      opacity: 0;
+      transform: translateX(-4px);
+      transition:
+        opacity 0.2s,
+        transform 0.2s;
+    }
+  }
+
+  .card-text {
+    color: var(--muted-foreground);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+
+    & > p {
+      margin-block: 0.4em;
+    }
+
+    & > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  /* A small label above a title. */
+  .meta {
+    color: var(--muted-foreground);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0;
   }
 
   .post-steps {
@@ -913,21 +1098,27 @@
 
   .post-step {
     position: relative;
-    padding: 0 0 1.6rem 4.4rem;
+    padding: 0 0 1.6rem 3.25rem;
     counter-increment: step;
 
     &::before {
       position: absolute;
-      top: 0.02em;
+      top: 0;
       left: 0;
-      font-family: var(--font-display);
-      font-size: 3.2rem;
-      line-height: 1;
+      display: grid;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 99px;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      font-size: 0.9375rem;
+      font-weight: 600;
       content: counter(step);
     }
 
     & > :is(h2, h3, h4):first-child {
-      margin-top: 0.35rem;
+      margin-top: 0.15rem;
     }
   }
 
@@ -942,10 +1133,10 @@
     }
 
     & [role='tab'] {
-      height: 42px;
-      padding: 0 18px;
+      height: 38px;
+      padding: 0 16px;
       border-radius: 99px;
-      font-size: 1.05rem;
+      font-size: 0.9375rem;
       font-weight: 600;
       cursor: pointer;
 
@@ -965,146 +1156,61 @@
   }
 
   .post-folds {
-    margin-block: 2.2rem;
-    border-top: 1.5px solid var(--foreground);
+    margin-block: 1.5rem;
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
 
-    & details {
-      border-bottom: 1px solid var(--hairline-strong);
+    & details + details {
+      border-top: 1px solid var(--hairline);
     }
 
     & summary {
-      padding: 16px 0;
-      font-family: var(--font-display);
-      font-size: 1.5rem;
-      line-height: 1.2;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 16px;
+      font-weight: 600;
+      line-height: 1.45;
       cursor: pointer;
+      list-style: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      & svg {
+        flex: none;
+        width: 17px;
+        height: 17px;
+      }
+
+      &:hover {
+        background: var(--surface);
+      }
+    }
+
+    & .fold-arrow {
+      margin-left: auto;
+      transition: transform 0.2s;
+    }
+
+    & [open] > summary .fold-arrow {
+      transform: rotate(180deg);
     }
 
     & details > div {
-      padding-bottom: 12px;
-    }
-  }
+      padding: 0 16px 12px;
 
-  /* --------------------------------------------------------------------------
-   Documentation: set smaller and closer than a post, because people look
-   things up here rather than read from the top
-   -------------------------------------------------------------------------- */
-
-  .prose-article {
-    font-size: 1.125rem;
-    line-height: 1.6;
-
-    & > * {
-      max-width: 46rem;
-    }
-
-    & > :is(figure, table, img, div, p:has(> img:only-child)) {
-      max-width: none;
-    }
-
-    & > .post-aside {
-      max-width: 46rem;
-    }
-
-    & > p:first-child {
-      font-size: inherit;
-      line-height: inherit;
-    }
-
-    & :is(h2, h3, h4) {
-      position: relative;
-      display: flex;
-      align-items: baseline;
-      gap: 0.4em;
-      scroll-margin-top: 1.75rem;
-
-      /* The link mark Fumadocs puts after a heading. */
-      & > svg {
-        align-self: center;
-        width: 0.5em;
-        height: 0.5em;
-        color: var(--primary-text);
-        opacity: 0;
+      & > :first-child {
+        margin-top: 0;
       }
-
-      &:hover > svg,
-      & a:focus-visible + svg {
-        opacity: 1;
-      }
-
-      & a:hover {
-        background: none;
-        color: inherit;
-      }
-    }
-
-    & h2 {
-      margin: 3.75rem 0 1rem;
-      font-size: clamp(1.9rem, 2.7vw, 2.5rem);
-      line-height: 1.05;
-    }
-
-    & h3 {
-      margin: 2.4rem 0 0.5rem;
-      font-size: 1.4rem;
-    }
-
-    &
-      :is(
-        .post-code,
-        .post-links,
-        .post-steps,
-        .post-tabs,
-        .post-folds,
-        .post-files,
-        table
-      ) {
-      margin-block: 1.6rem;
-    }
-
-    & .post-tabs .post-code {
-      margin-block: 0 12px;
-    }
-
-    & table {
-      font-size: 1rem;
-    }
-
-    & blockquote {
-      font-size: 1.6rem;
-    }
-  }
-
-  .prose-article p.post-aside-title {
-    font-size: 1.35rem;
-  }
-
-  .post-aside {
-    margin-block: 1.6rem;
-    padding: 18px 22px;
-  }
-
-  .post-link-title,
-  .post-folds summary {
-    font-size: 1.35rem;
-  }
-
-  .post-link {
-    padding: 13px 0;
-  }
-
-  .post-step {
-    padding-left: 3.6rem;
-
-    &::before {
-      font-size: 2.5rem;
     }
   }
 
   .post-files {
     padding: 14px 18px;
     border-radius: 6px;
-    background: var(--surface-2);
+    background: var(--surface);
     font-family: var(--font-mono);
     font-size: 14px;
     line-height: 1.5;
@@ -1134,80 +1240,61 @@
    The page: contents, text, and what is on this page
    -------------------------------------------------------------------------- */
 
-  .masthead {
-    padding: 22px max(1rem, 3vw) 0;
-
-    & a {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 21px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-    }
-
-    & b {
-      font-weight: 400;
-    }
-  }
-
   .docs-shell {
     display: grid;
-    grid-template-columns: 318px minmax(0, 1fr);
+    grid-template-columns: 276px minmax(0, 1fr);
     align-items: start;
   }
 
   .docs-side {
     position: sticky;
-    top: 0;
-    height: 100dvh;
-    padding-bottom: 110px;
+    top: var(--head);
+    height: calc(100dvh - var(--head));
+    padding: 24px 16px 40px 0;
     overflow-y: auto;
     border-right: 1px solid var(--hairline);
     overscroll-behavior: contain;
     scrollbar-width: thin;
     scrollbar-color: var(--hairline-strong) transparent;
-
-    & .masthead {
-      padding: 22px 18px 20px 26px;
-    }
   }
 
   .contents-nav {
-    padding: 0 14px;
-    font-size: 16.5px;
-    line-height: 1.3;
+    font-size: 14.5px;
+    line-height: 1.4;
 
     & ul ul {
-      margin: 2px 0 8px 12px;
-      padding-left: 8px;
-      border-left: 1px solid var(--hairline-strong);
+      margin: 2px 0 6px 17px;
+      padding-left: 7px;
+      border-left: 1px solid var(--hairline);
     }
 
     & li > :is(a, button) {
       display: flex;
-      align-items: baseline;
-      gap: 10px;
+      align-items: center;
+      gap: 9px;
       width: 100%;
-      padding: 7px 12px;
+      padding: 6.5px 10px;
       border-radius: 6px;
+      color: var(--muted-foreground);
       text-align: left;
       cursor: pointer;
 
       &:hover {
         background: var(--surface-2);
-        text-decoration: none;
+        color: var(--foreground);
       }
     }
 
-    & a[aria-current='page'] {
-      background: var(--primary);
-      color: var(--primary-foreground);
-      font-weight: 600;
+    & .contents-group {
+      color: var(--foreground);
+      font-weight: 500;
+    }
 
-      & .method {
-        color: inherit;
-      }
+    & a[aria-current='page'] {
+      background: color-mix(in srgb, var(--primary) 18%, transparent);
+      box-shadow: inset 2.5px 0 0 var(--primary);
+      color: var(--foreground);
+      font-weight: 600;
     }
 
     & .method {
@@ -1216,74 +1303,37 @@
 
     & svg {
       flex: none;
-      align-self: center;
       width: 16px;
       height: 16px;
+    }
+
+    & .contents-arrow {
+      margin-left: auto;
       transition: transform 0.2s;
     }
 
-    & .contents-group svg {
-      margin-left: auto;
-    }
-
-    & :is(.contents-group[aria-expanded='true'], details[open] summary) svg {
+    & [aria-expanded='true'] .contents-arrow {
       transform: rotate(180deg);
     }
   }
 
   .contents-title {
-    margin-top: 24px;
-    padding: 0 12px 6px;
-    font-family: var(--font-display);
-    font-size: 21px;
-    letter-spacing: -0.015em;
-  }
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 10px 6px;
+    font-size: 13.5px;
+    font-weight: 600;
 
-  /* Which section this is, and the way to the others. */
-  .contents-sections {
-    margin-bottom: 14px;
-    border-radius: 6px;
-    background: var(--foreground);
-    color: var(--background);
-
-    & summary {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 11px 12px;
-      font-weight: 600;
-      cursor: pointer;
-      list-style: none;
-
-      &::-webkit-details-marker {
-        display: none;
-      }
+    &:not(:first-child) {
+      margin-top: 22px;
     }
-
-    & ul {
-      padding: 0 5px 7px;
-    }
-
-    & li > a:hover {
-      background: var(--primary);
-      color: var(--primary-foreground);
-    }
-  }
-
-  /* In the full-screen index the sections are already listed beside it. */
-  .site-index .contents-sections {
-    display: none;
-  }
-
-  .site-index .contents-nav {
-    padding: 0.8vw 0 0;
-    font-size: 17.5px;
   }
 
   .method {
     color: var(--muted-foreground);
     font-family: var(--font-mono);
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 500;
     white-space: nowrap;
 
@@ -1291,82 +1341,84 @@
     &:not([data-method='GET']) {
       color: var(--primary-text);
     }
+
+    &[data-method='DELETE'] {
+      color: var(--delete);
+    }
   }
 
   .docs-page {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 236px;
-    gap: 0 clamp(32px, 4vw, 72px);
-    max-width: 1330px;
-    padding: 26px clamp(1rem, 4vw, 72px) 150px;
+    grid-template-columns: minmax(0, 52rem) 224px;
+    gap: 0 clamp(32px, 4vw, 64px);
+    justify-content: space-between;
+    padding: 30px 0 100px clamp(28px, 3.4vw, 56px);
 
     &[data-full] {
       grid-template-columns: minmax(0, 1fr);
-      max-width: 1560px;
     }
   }
 
   .docs-head {
-    margin-bottom: 2.4rem;
+    margin-bottom: 1.75rem;
 
     & h1 {
-      max-width: 17em;
-      font-size: clamp(2.5rem, 4.6vw, 4.25rem);
-      line-height: 0.98;
-      letter-spacing: -0.038em;
+      font-size: clamp(1.75rem, 2.4vw, 2.125rem);
+      line-height: 1.2;
+      letter-spacing: -0.028em;
       overflow-wrap: break-word;
     }
-
-    /* The first page of a section opens on teal, with its own print. */
-    &[data-cover] {
-      display: grid;
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-      align-items: end;
-      gap: 24px;
-      margin-bottom: 3rem;
-      padding: clamp(22px, 2.6vw, 38px);
-      border-radius: 6px;
-
-      & h1 {
-        font-size: clamp(2.6rem, 4.4vw, 4rem);
-      }
-    }
-  }
-
-  .docs-print {
-    height: clamp(190px, 21vw, 320px);
   }
 
   .docs-above {
-    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
     color: var(--muted-foreground);
-    font-size: 17px;
+    font-size: 14px;
+    font-weight: 500;
+
+    & a:hover {
+      color: var(--foreground);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    & .method {
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: var(--surface-2);
+    }
   }
 
   .docs-lead {
-    max-width: 34em;
-    margin-top: 18px;
-    font-size: clamp(1.2rem, 1.5vw, 1.4rem);
-    line-height: 1.45;
+    margin-top: 10px;
+    color: var(--muted-foreground);
+    font-size: 1.0625rem;
+    line-height: 1.6;
   }
 
   .docs-toc {
     position: sticky;
-    top: 0;
+    top: var(--head);
     align-self: start;
-    max-height: 100dvh;
-    padding: 26px 0 110px;
+    max-height: calc(100dvh - var(--head));
+    margin-top: -30px;
+    padding: 30px 0 40px;
     overflow-y: auto;
     overflow-wrap: anywhere;
     scrollbar-width: none;
 
     & code {
-      font-size: 0.8em;
+      font-size: 0.9em;
     }
   }
 
   .docs-foot {
-    margin-top: 5rem;
+    margin-top: 3.5rem;
+    font-size: 14.5px;
 
     & > p {
       display: flex;
@@ -1384,25 +1436,24 @@
     & > nav {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 14px;
+      gap: 12px;
       margin-top: 18px;
 
       & a {
         display: flex;
         align-items: center;
-        gap: 14px;
-        min-height: 78px;
-        padding: 16px 20px;
+        gap: 12px;
+        min-height: 60px;
+        padding: 12px 18px;
+        border: 1px solid var(--hairline);
         border-radius: 6px;
-        background: var(--surface-2);
-        font-family: var(--font-display);
-        font-size: 1.4rem;
-        line-height: 1.1;
-        transition: background 0.2s;
+        font-size: 1rem;
+        font-weight: 600;
+        line-height: 1.35;
+        transition: border-color 0.2s;
 
         &:hover {
-          background: var(--primary);
-          color: var(--primary-foreground);
+          border-color: var(--primary);
         }
 
         & .method {
@@ -1417,8 +1468,8 @@
 
       & svg {
         flex: none;
-        width: 22px;
-        height: 22px;
+        width: 17px;
+        height: 17px;
       }
     }
   }
@@ -1438,33 +1489,17 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
+    /* The menu holds the same list. */
     .docs-side {
-      position: static;
-      height: auto;
-      padding: 0;
-      border: 0;
+      display: none;
+    }
 
-      & .masthead {
-        padding: 18px max(1rem, 4vw) 0;
-      }
-
-      /* The dock's menu holds the same list. */
-      & .contents-nav {
-        display: none;
-      }
+    .docs-page {
+      padding: 22px 0 80px;
     }
   }
 
   @media (max-width: 720px) {
-    .docs-head[data-cover] {
-      grid-template-columns: minmax(0, 1fr);
-
-      & .docs-print {
-        order: -1;
-        height: 180px;
-      }
-    }
-
     .docs-foot > nav {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -1473,16 +1508,16 @@
   /* --------------------------------------------------------------------------
    Endpoints. Fumadocs draws the parts; this sets them like the rest.
 
-   The words before the endpoint, the call and the fields share one column, and
-   the example takes the other from the very top of the page. That needs one
-   grid for all of them, so the boxes in between step aside.
+   The call comes first, straight under the title, then what it does, then its
+   fields, with the example beside them from the top. That needs one grid for
+   all of them, so the boxes in between step aside.
    -------------------------------------------------------------------------- */
 
   .prose-article:has(.endpoint) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
     align-items: start;
-    column-gap: clamp(28px, 3.4vw, 60px);
+    column-gap: clamp(28px, 3vw, 48px);
 
     & > *,
     & .endpoint > * {
@@ -1492,7 +1527,12 @@
 
     /* Margins do not merge in a grid. */
     & > p {
-      margin-block: 0 1.1em;
+      margin-block: 0 1em;
+    }
+
+    & .endpoint > :first-child {
+      order: -1;
+      margin-bottom: 1.5rem;
     }
 
     & .endpoint > .endpoint-example {
@@ -1503,17 +1543,17 @@
 
   .endpoint {
     & h2 {
-      margin: 3rem 0 0.75rem;
-      font-size: 1.9rem;
+      margin: 2.25rem 0 0.6rem;
+      font-size: 1.25rem;
     }
   }
 
   .endpoint-example {
     position: sticky;
-    top: 26px;
-    max-height: calc(100dvh - 26px);
-    padding-bottom: 96px;
+    top: calc(var(--head) + 20px);
+    max-height: calc(100dvh - var(--head) - 40px);
     overflow-y: auto;
+    border-radius: 6px;
     scrollbar-width: none;
 
     & > div {
@@ -1526,17 +1566,18 @@
     .prose-article:has(.endpoint) {
       grid-template-columns: minmax(0, 1fr);
 
+      /* Still near the top: right after the call. */
       & .endpoint > .endpoint-example {
         grid-row: auto;
         grid-column: 1;
+        order: -1;
+        margin-bottom: 1.5rem;
       }
     }
 
     .endpoint-example {
       position: static;
       max-height: none;
-      margin-top: 20px;
-      padding-bottom: 0;
     }
   }
 
@@ -1545,27 +1586,27 @@
    -------------------------------------------------------------------------- */
 
   .find {
-    width: min(740px, 100vw - 24px);
+    width: min(660px, 100vw - 24px);
     max-width: none;
-    max-height: min(660px, 100dvh - 24px);
+    max-height: min(600px, 100dvh - 24px);
     margin: max(12px, 11dvh) auto auto;
     overflow: hidden;
     border-radius: 6px;
+    background: var(--background);
+    color: var(--foreground);
     box-shadow:
-      0 0 0 1px var(--hairline),
+      0 0 0 1px var(--hairline-strong),
       0 30px 80px rgb(0 0 0 / 40%);
 
     &::backdrop {
-      background: rgb(10 14 13 / 45%);
+      background: rgb(10 14 13 / 55%);
     }
 
     & input {
       width: 100%;
-      padding: 20px 24px;
+      padding: 17px 20px;
       background: transparent;
-      font-family: var(--font-display);
-      font-size: clamp(22px, 3.4vw, 32px);
-      letter-spacing: -0.02em;
+      font-size: 17px;
       outline: none;
 
       &::placeholder {
@@ -1575,10 +1616,10 @@
     }
 
     & ul {
-      max-height: min(540px, 100dvh - 130px);
+      max-height: min(520px, 100dvh - 110px);
       padding: 6px;
       overflow-y: auto;
-      border-top: 1.5px solid currentcolor;
+      border-top: 1px solid var(--hairline);
 
       &:empty {
         display: none;
@@ -1587,35 +1628,31 @@
 
     & li {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto 18px;
+      grid-template-columns: minmax(0, 1fr) auto auto 16px;
       align-items: center;
-      gap: 14px;
-      padding: 11px 18px;
+      gap: 12px;
+      padding: 10px 14px;
       border-radius: 6px;
-      font-size: 18px;
-      line-height: 1.25;
+      font-size: 15px;
+      line-height: 1.35;
       cursor: pointer;
 
       & small {
         grid-column: 3;
         color: var(--muted-foreground);
-        font-size: 15px;
+        font-size: 13.5px;
       }
 
       & svg {
         grid-column: 4;
-        width: 18px;
-        height: 18px;
+        width: 16px;
+        height: 16px;
         opacity: 0;
       }
 
       &[aria-selected='true'] {
-        background: var(--primary);
-        color: var(--primary-foreground);
-
-        & :is(small, .method) {
-          color: inherit;
-        }
+        background: color-mix(in srgb, var(--primary) 18%, transparent);
+        box-shadow: inset 2.5px 0 0 var(--primary);
 
         & svg {
           opacity: 1;
@@ -1624,38 +1661,26 @@
     }
   }
 
-  /* Rises out of the dock and takes its place. */
   .ask {
-    display: none;
-    flex-direction: column;
-    width: min(800px, 100vw - 20px);
-    max-width: none;
-    max-height: calc(100dvh - 28px);
-    margin: auto auto calc(14px + env(safe-area-inset-bottom, 0px));
-    overflow: hidden;
-    border-radius: 6px;
-    box-shadow:
-      0 0 0 1px var(--hairline),
-      0 30px 80px rgb(0 0 0 / 40%);
-
-    &[open] {
-      display: flex;
-    }
-
-    &::backdrop {
-      background: rgb(10 14 13 / 45%);
-    }
+    inset: 0 0 0 auto;
 
     & form {
       display: flex;
       align-items: flex-end;
       gap: 8px;
-      padding: 10px 10px 10px 24px;
-      border-top: 1.5px solid currentcolor;
+      margin: auto 14px 0;
+      padding: 6px 6px 6px 14px;
+      border: 1px solid var(--hairline-strong);
+      border-radius: 6px;
+      background: var(--surface);
 
-      &:first-child,
-      header + & {
-        border-top: 0;
+      &:focus-within {
+        border-color: var(--primary);
+      }
+
+      & .bar-button[type='submit'] {
+        background: var(--primary);
+        color: var(--primary-foreground);
       }
     }
 
@@ -1663,10 +1688,10 @@
       flex: 1;
       field-sizing: content;
       max-height: 180px;
-      padding: 9px 0;
+      padding: 7px 0;
       background: transparent;
-      font-size: 20px;
-      line-height: 1.4;
+      font-size: 16px;
+      line-height: 1.5;
       outline: none;
       resize: none;
 
@@ -1677,118 +1702,33 @@
     }
   }
 
-  .ask-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 14px 10px 6px 24px;
-
-    & h2 {
-      font-size: 26px;
-    }
-  }
-
   .ask-answers {
     display: grid;
-    gap: 26px;
-    padding: 14px 24px 26px;
+    align-content: start;
+    gap: 20px;
+    padding: 20px;
     overflow-y: auto;
     overscroll-behavior: contain;
 
     & .prose-article {
-      font-size: 1.0625rem;
+      font-size: 0.9375rem;
     }
 
     /* What was asked. */
     & > [data-role='user'] {
-      font-family: var(--font-display);
-      font-size: 1.6rem;
-      line-height: 1.15;
+      justify-self: end;
+      max-width: 90%;
+      padding: 10px 14px;
+      border-radius: 6px;
+      background: var(--surface-3);
       white-space: pre-wrap;
     }
   }
 
   .ask-note {
-    padding: 0 24px 14px;
+    padding: 10px 20px 16px;
     color: var(--muted-foreground);
-    font-size: 15px;
-  }
-
-  .round-button {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-width: 46px;
-    height: 46px;
-    padding: 0 14px;
-    border-radius: 99px;
-    font-weight: 600;
-    cursor: pointer;
-
-    &:hover {
-      background: var(--surface-2);
-    }
-
-    &[type='submit'] {
-      background: var(--primary);
-      color: var(--primary-foreground);
-
-      &:disabled {
-        opacity: 0.45;
-        cursor: default;
-      }
-    }
-  }
-
-  /* --------------------------------------------------------------------------
-   Releases
-   -------------------------------------------------------------------------- */
-
-  .release {
-    display: grid;
-    grid-template-columns: 9.5rem minmax(0, 1fr);
-    gap: 4px 24px;
-    padding: 22px 0;
-    border-top: 1px solid var(--hairline-strong);
-    transition: padding 0.2s;
-
-    & strong {
-      font-family: var(--font-display);
-      font-size: 2rem;
-      font-weight: 400;
-      line-height: 1;
-      letter-spacing: -0.03em;
-    }
-
-    &:hover {
-      padding-inline: 16px;
-      border-radius: 6px;
-      background: var(--primary);
-      color: var(--primary-foreground);
-
-      & * {
-        color: inherit;
-      }
-    }
-  }
-
-  .release-tag {
-    display: inline-block;
-    padding: 1px 9px 2px;
-    border-radius: 99px;
-    background: var(--foreground);
-    color: var(--background);
-    font-size: 15px;
-    font-weight: 600;
-  }
-
-  @media (max-width: 640px) {
-    .release {
-      grid-template-columns: minmax(0, 1fr);
-    }
+    font-size: 13px;
   }
 
   /* --------------------------------------------------------------------------
@@ -1797,83 +1737,31 @@
 
   .home-hero {
     display: grid;
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
     align-items: center;
-    gap: 24px 3vw;
-    min-height: min(calc(100dvh - 70px), 820px);
-    padding-block: 30px 110px;
+    gap: 24px 48px;
+    padding-block: 36px 28px;
 
     & h1 {
-      font-size: clamp(3.4rem, 7.4vw, 8rem);
-      line-height: 0.88;
-      letter-spacing: -0.048em;
+      max-width: 15em;
+      font-size: clamp(1.875rem, 3.1vw, 2.625rem);
+      line-height: 1.14;
+      letter-spacing: -0.032em;
     }
   }
 
   .home-print {
-    height: clamp(230px, 40vw, 600px);
+    height: 250px;
   }
 
-  /* Looks like the search box it opens. */
-  .home-search {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    width: 100%;
-    max-width: 33rem;
-    margin-top: 2.2rem;
-    padding: 17px 20px;
-    border: 1.5px solid var(--foreground);
-    border-radius: 6px;
-    font-size: 1.2rem;
-    text-align: left;
-    cursor: pointer;
-
-    & kbd {
-      margin-left: auto;
-    }
-
-    &:hover {
-      background: var(--primary);
-      color: var(--primary-foreground);
-    }
-  }
-
-  kbd {
-    font-family: var(--font-mono);
-    font-size: 13px;
-    opacity: 0.75;
-  }
-
-  .home-start {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    align-items: center;
-    gap: 36px 5vw;
-    padding-block: clamp(48px, 6vw, 96px);
-
-    & h2 {
-      font-size: clamp(2.3rem, 4.4vw, 4.4rem);
-      line-height: 0.94;
-    }
-
-    & .post-code {
-      margin: 0;
-    }
-  }
-
-  @media (max-width: 900px) {
-    .home-hero,
-    .home-start {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
+  @media (max-width: 860px) {
     .home-hero {
-      min-height: 0;
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: 26px;
     }
 
     .home-print {
-      order: -1;
+      display: none;
     }
   }
 }
@@ -1889,15 +1777,15 @@
 }
 
 .endpoint > div:not(.endpoint-example) {
-  font-size: 1rem;
+  font-size: 0.9375rem;
 
   & :is(.prose, .prose-no-margin, .text-sm) {
-    font-size: 1rem;
+    font-size: 0.9375rem;
   }
 }
 
 .endpoint form {
-  border: 1.5px solid var(--foreground);
+  border: 1px solid var(--hairline-strong);
   box-shadow: none;
 }
 

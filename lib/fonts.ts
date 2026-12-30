@@ -1,17 +1,9 @@
-import { JetBrains_Mono, Sofia_Sans, Young_Serif } from 'next/font/google';
+import { Inter, JetBrains_Mono } from 'next/font/google';
 
-/** Text and interface. */
-export const sofiaSans = Sofia_Sans({
+/** Everything that is read, and the letters the print engine draws. */
+export const inter = Inter({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-sofia-sans',
-});
-
-/** Headlines, and the letters the print engine draws. */
-export const youngSerif = Young_Serif({
-  subsets: ['latin'],
-  weight: '400',
-  variable: '--font-young-serif',
+  variable: '--font-inter',
 });
 
 export const jetBrainsMono = JetBrains_Mono({

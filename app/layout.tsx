@@ -1,6 +1,6 @@
 import { AskAIHost } from '@/components/shell/ask-ai';
-import { Dock } from '@/components/shell/dock';
-import { jetBrainsMono, sofiaSans, youngSerif } from '@/lib/fonts';
+import { Header } from '@/components/shell/header';
+import { inter, jetBrainsMono } from '@/lib/fonts';
 import { baseUrl, createMetadata } from '@/lib/metadata';
 import { getSections } from '@/lib/sections';
 import { source } from '@/lib/source';
@@ -29,13 +29,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${sofiaSans.variable} ${youngSerif.variable} ${jetBrainsMono.variable}`}
+      className={`${inter.variable} ${jetBrainsMono.variable}`}
       suppressHydrationWarning
     >
       <body className="font-sans">
         <Providers>
+          <Header tree={source.pageTree} sections={getSections()} />
           {children}
-          <Dock tree={source.pageTree} sections={getSections()} />
           <AskAIHost />
         </Providers>
       </body>

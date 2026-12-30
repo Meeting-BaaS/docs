@@ -1,3 +1,4 @@
+import { CircleCheck, CircleX, Info, TriangleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
@@ -8,25 +9,28 @@ interface CalloutProps {
   children?: ReactNode;
 }
 
-const LOUD = new Set(['warn', 'warning', 'error']);
+const KINDS: Record<string, { icon: typeof Info; kind: string }> = {
+  warn: { icon: TriangleAlert, kind: 'warn' },
+  warning: { icon: TriangleAlert, kind: 'warn' },
+  error: { icon: CircleX, kind: 'error' },
+  success: { icon: CircleCheck, kind: 'info' },
+};
 
-/** An aside. Warnings sit on teal so they are not skimmed past. */
+/** An aside. The bar and the mark say how much it matters. */
 export function Callout({
   title,
   type = 'info',
   className,
   children,
 }: CalloutProps) {
+  const { icon: Icon, kind } = KINDS[type] ?? { icon: Info, kind: 'info' };
   return (
-    <aside
-      className={cn(
-        'post-aside',
-        LOUD.has(type) ? 'tone-teal' : 'bg-surface-2',
-        className,
-      )}
-    >
-      {title && <p className="post-aside-title">{title}</p>}
-      {children}
+    <aside data-kind={kind} className={cn('post-aside', className)}>
+      <Icon aria-hidden="true" />
+      <div>
+        {title && <p className="post-aside-title">{title}</p>}
+        {children}
+      </div>
     </aside>
   );
 }

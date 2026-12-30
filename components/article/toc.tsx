@@ -24,7 +24,7 @@ export function TableOfContents({
       let current: string | null = null;
       for (const { url } of items) {
         const heading = document.getElementById(url.slice(1));
-        if (heading && heading.getBoundingClientRect().top < 140) {
+        if (heading && heading.getBoundingClientRect().top < 170) {
           current = heading.id;
         }
       }
@@ -38,21 +38,22 @@ export function TableOfContents({
   if (items.length === 0) return null;
 
   return (
-    <nav aria-label={label} className={cn('text-base', className)}>
-      <ul className="border-foreground border-t-[1.5px]">
+    <nav aria-label={label} className={cn('text-sm', className)}>
+      <p className="mb-3 font-semibold">{label}</p>
+      <ul className="border-hairline-strong border-l">
         {items.map((item) => {
           const isActive = active === item.url.replace('#', '');
           return (
-            <li key={item.url} className="border-hairline border-b">
+            <li key={item.url}>
               <a
                 href={item.url}
                 aria-current={isActive ? 'location' : undefined}
                 className={cn(
-                  'block rounded-sm py-2 pr-2 leading-snug transition-[background,padding] duration-200',
-                  item.depth > 2 && 'text-muted-foreground',
+                  '-ml-px block border-l-2 border-transparent py-1.5 pl-4 leading-snug transition-colors',
+                  item.depth > 2 && 'pl-7',
                   isActive
-                    ? 'bg-primary text-primary-foreground px-3'
-                    : 'hover:bg-surface-2 hover:px-3',
+                    ? 'border-primary text-foreground font-medium'
+                    : 'text-muted-foreground hover:text-foreground',
                 )}
               >
                 {item.title}

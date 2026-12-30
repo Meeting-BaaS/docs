@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
 import { Callout } from '@/components/article/callout';
 import {
   ReleaseFrame,
@@ -30,7 +29,26 @@ export const metadata: Metadata = createMetadata({
   openGraph: { url: '/api-v2/releases' },
 });
 
-/** The three things people open this page to check. */
+function Stat({
+  label,
+  value,
+  sub,
+}: {
+  label: string;
+  value: React.ReactNode;
+  sub?: string;
+}) {
+  return (
+    <div className="border-fd-border bg-fd-card/60 rounded-lg border px-4 py-3">
+      <p className="meta">{label}</p>
+      <p className="text-fd-foreground mt-1 font-mono text-xl font-semibold">
+        {value}
+      </p>
+      {sub && <p className="text-fd-muted-foreground mt-0.5 text-xs">{sub}</p>}
+    </div>
+  );
+}
+
 function Overview({ releases }: { releases: Release[] }) {
   const stable = releases.filter((release) => !release.prerelease);
   const latest = stable[0] ?? releases[0];
@@ -42,44 +60,34 @@ function Overview({ releases }: { releases: Release[] }) {
   ).length;
 
   return (
-    <dl className="not-prose grid gap-6 sm:grid-cols-3">
-      <Fact label="Latest" note={latest.dateLabel}>
-        <Link href={latest.href}>{latest.version}</Link>
-      </Fact>
-      <Fact
+    <div className="not-prose my-6 grid gap-3 sm:grid-cols-3">
+      <Stat
+        label="Latest"
+        value={
+          <Link href={latest.href} className="hover:text-fd-primary">
+            {latest.version}
+          </Link>
+        }
+        sub={latest.dateLabel}
+      />
+      <Stat
         label={`Shipped in ${thisYear}`}
-        note={`${releases.length} releases in total`}
-      >
-        {shippedThisYear}
-      </Fact>
-      <Fact
+        value={shippedThisYear}
+        sub={`${releases.length} releases in total`}
+      />
+      <Stat
         label="Last breaking change"
-        note={latestBreaking?.dateLabel ?? 'None so far'}
-      >
-        {latestBreaking ? (
-          <Link href={latestBreaking.href}>{latestBreaking.version}</Link>
-        ) : (
-          'None'
-        )}
-      </Fact>
-    </dl>
-  );
-}
-
-function Fact({
-  label,
-  note,
-  children,
-}: {
-  label: string;
-  note: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="border-foreground border-t-[1.5px] pt-3">
-      <dt>{label}</dt>
-      <dd className="font-display my-1 text-4xl tracking-tight">{children}</dd>
-      <dd className="text-muted-foreground text-base">{note}</dd>
+        value={
+          latestBreaking ? (
+            <Link href={latestBreaking.href} className="hover:text-fd-primary">
+              {SECTION_META.breaking.emoji} {latestBreaking.version}
+            </Link>
+          ) : (
+            '—'
+          )
+        }
+        sub={latestBreaking ? latestBreaking.dateLabel : 'None so far'}
+      />
     </div>
   );
 }
@@ -101,7 +109,7 @@ export default async function ReleasesPage() {
       ) : (
         <>
           <Overview releases={result.releases} />
-          <p>
+          <p className="text-muted-foreground">
             Read straight from the API&apos;s GitHub releases, so a new version
             shows up here within minutes of shipping. The{' '}
             <Link href={VERSIONING_URL}>versioning policy</Link> explains what a

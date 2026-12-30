@@ -34,6 +34,12 @@ export const TONES = {
     key: hex('#e4fffb'),
     second: hex('#0aa99f'),
   },
+  deep: {
+    ground: 'dark',
+    page: hex('#101514'),
+    key: hex('#e4fffb'),
+    second: hex('#0aa99f'),
+  },
   teal: {
     ground: 'light',
     page: hex('#00dacc'),

@@ -30,17 +30,17 @@ function sheet(width = WIDTH, height = HEIGHT): [HTMLCanvasElement, Context] {
 }
 
 /**
- * The page's display face at a given size, loaded. Only the first family is
+ * The page's typeface, bold, at a given size, loaded. Only the first family is
  * asked for: loading fails outright if any family in the list is missing, and
  * the fallback is a local font that not every computer has.
  */
 async function displayFont(text: string): Promise<(size: number) => string> {
   const list = getComputedStyle(document.documentElement).getPropertyValue(
-    '--font-young-serif',
+    '--font-inter',
   );
-  const family = list.split(',')[0]?.trim() || 'Georgia';
-  await document.fonts.load(`400 100px ${family}`, text).catch(() => undefined);
-  return (size) => `400 ${size}px ${family}, Georgia, serif`;
+  const family = list.split(',')[0]?.trim() || 'sans-serif';
+  await document.fonts.load(`700 100px ${family}`, text).catch(() => undefined);
+  return (size) => `700 ${size}px ${family}, sans-serif`;
 }
 
 const step = (low: number, high: number, value: number) => {

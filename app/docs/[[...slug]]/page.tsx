@@ -5,7 +5,7 @@ import { File, Files, Folder } from '@/components/article/files';
 import { Fold, Folds } from '@/components/article/folds';
 import { Step, Steps } from '@/components/article/steps';
 import { Tab, Tabs } from '@/components/article/tabs';
-import type { PictureName } from '@/components/print/pictures';
+import { MethodName } from '@/components/shell/method-name';
 import { owner, repo } from '@/lib/github';
 import { createMetadata } from '@/lib/metadata';
 import { metadataImage } from '@/lib/metadata-image';
@@ -19,22 +19,12 @@ import { ImageZoom } from 'fumadocs-ui/components/image-zoom';
 import { TypeTable } from 'fumadocs-ui/components/type-table';
 import type { MDXComponents } from 'mdx/types';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { ComponentProps, FC, ReactElement } from 'react';
 import type { Page } from '@/lib/source';
 
 const generator = createGenerator();
-
-/** Printed on the first page of each section. */
-const COVERS: Record<string, PictureName> = {
-  'api-v2': 'call',
-  'typescript-sdk': 'word:TS',
-  'mcp-servers': 'word:MCP',
-  'speaking-bots': 'voices',
-  'self-hosting': 'payload',
-  'bring-your-own-storage': 'word:S3',
-  api: 'word:v1',
-};
 
 const parentUrl = (url: string): string => url.slice(0, url.lastIndexOf('/'));
 
@@ -118,21 +108,27 @@ export default async function Page(props: {
   });
 
   const section = params.slug?.[0] ?? '';
-  const cover = page.slugs.length === 1 ? COVERS[section] : undefined;
   // Set on pages generated from the OpenAPI spec. They bring their own headings.
-  const isEndpoint = Boolean(
-    (page.data as { _openapi?: { method?: string } })._openapi?.method,
-  );
+  const method = (page.data as { _openapi?: { method?: string } })._openapi
+    ?.method;
 
   return (
     <DocsPage
-      // The first page of a section is named after the section, not "Introduction".
-      title={cover ? sectionTitle(section) : page.data.title}
+      title={page.data.title}
       description={page.data.description}
-      above={cover ? undefined : sectionTitle(section)}
-      cover={cover}
+      above={
+        <>
+          {section && <Link href={`/${section}`}>{sectionTitle(section)}</Link>}
+          {method && (
+            <>
+              <span aria-hidden="true">/</span>
+              <MethodName method={method} />
+            </>
+          )}
+        </>
+      }
       toc={toc}
-      full={isEndpoint || page.data.full}
+      full={Boolean(method) || page.data.full}
       url={page.url}
       editUrl={`https://github.com/${owner}/${repo}/blob/main/${path}`}
       updated={lastModified}

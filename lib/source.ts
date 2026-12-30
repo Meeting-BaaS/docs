@@ -1,6 +1,7 @@
 import { docs } from '@/.source/server';
 import type { InferMetaType, InferPageType } from 'fumadocs-core/source';
 import { loader } from 'fumadocs-core/source';
+import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons';
 import { createOpenAPI } from 'fumadocs-openapi/server';
 import { createAPIPage } from 'fumadocs-openapi/ui';
 import {
@@ -12,7 +13,7 @@ import { methodNames } from './method-names';
 export const source = loader({
   baseUrl: '/',
   source: docs.toFumadocsSource(),
-  plugins: [methodNames()],
+  plugins: [lucideIconsPlugin(), methodNames()],
 });
 
 const openapiServer = createOpenAPI({

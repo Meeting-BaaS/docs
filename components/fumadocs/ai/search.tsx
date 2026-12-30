@@ -60,20 +60,20 @@ function Panel({ open, onOpenChange, question, onAsked }: AISearchProps) {
     <dialog
       ref={dialog}
       aria-labelledby="ask-title"
-      className="ask tone-flood"
+      className="side-panel ask"
       onClose={() => onOpenChange(false)}
       onClick={(event) => {
         if (event.target === dialog.current) onOpenChange(false);
       }}
     >
-      <header className="ask-head">
-        <h2 id="ask-title">Ask Bass</h2>
+      <header className="panel-head">
+        <h2 id="ask-title">Ask AI</h2>
         <div className="flex">
           {messages.length > 0 && !loading && (
             <>
               <button
                 type="button"
-                className="round-button"
+                className="bar-button"
                 onClick={regenerateLast}
               >
                 <RefreshCw aria-hidden="true" className="size-4" />
@@ -81,7 +81,7 @@ function Panel({ open, onOpenChange, question, onAsked }: AISearchProps) {
               </button>
               <button
                 type="button"
-                className="round-button"
+                className="bar-button"
                 onClick={clearMessages}
               >
                 Clear
@@ -91,7 +91,7 @@ function Panel({ open, onOpenChange, question, onAsked }: AISearchProps) {
           <button
             type="button"
             aria-label="Close"
-            className="round-button"
+            className="bar-button bar-icon"
             onClick={() => onOpenChange(false)}
           >
             <X aria-hidden="true" className="size-5" />
@@ -130,7 +130,7 @@ function Question({ open }: { open: boolean }) {
         ref={input}
         rows={1}
         aria-label="Your question"
-        placeholder={loading ? 'Answering…' : 'How do I get a transcript?'}
+        placeholder={loading ? 'AI is answering...' : 'Ask AI something'}
         value={text}
         onChange={(event) => setText(event.target.value)}
         onKeyDown={(event) => {
@@ -145,7 +145,7 @@ function Question({ open }: { open: boolean }) {
         }}
       />
       {loading ? (
-        <button type="button" className="round-button" onClick={abortAnswer}>
+        <button type="button" className="bar-button" onClick={abortAnswer}>
           <Square aria-hidden="true" className="size-4" />
           Stop
         </button>
@@ -153,7 +153,7 @@ function Question({ open }: { open: boolean }) {
         <button
           type="submit"
           aria-label="Ask"
-          className="round-button"
+          className="bar-button"
           disabled={!text.trim()}
         >
           <ArrowUp aria-hidden="true" className="size-5" />
