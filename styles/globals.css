@@ -1357,7 +1357,12 @@
     max-height: 100dvh;
     padding: 26px 0 110px;
     overflow-y: auto;
+    overflow-wrap: anywhere;
     scrollbar-width: none;
+
+    & code {
+      font-size: 0.8em;
+    }
   }
 
   .docs-foot {

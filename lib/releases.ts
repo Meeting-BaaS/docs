@@ -307,7 +307,9 @@ function stripMarkdown(text: string): string {
   return text
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/[*_~`]+/g, '')
+    .replace(/[*~`]+/g, '')
+    // Emphasis only: the underscores inside MEET_LOGIN_REQUIRED stay.
+    .replace(/(?<![A-Za-z0-9])_+|_+(?![A-Za-z0-9])/g, '')
     .replace(/<[^>]+>/g, '')
     .replace(/\s+/g, ' ')
     .trim();
