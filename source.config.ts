@@ -12,6 +12,7 @@ import { remarkAutoTypeTable } from 'fumadocs-typescript';
 import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
 import { z } from 'zod';
+import { rehypeChapters } from './lib/rehype-chapters';
 
 export const docs = defineDocs({
   docs: {
@@ -76,6 +77,6 @@ export default defineConfig({
       [remarkInstall, { persist: { id: 'package-manager' } }],
       [remarkDocGen, { generators: [fileGenerator()] }],
     ],
-    rehypePlugins: (v) => [rehypeKatex, ...v],
+    rehypePlugins: (v) => [rehypeKatex, ...v, rehypeChapters],
   },
 });

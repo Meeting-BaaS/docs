@@ -37,6 +37,7 @@ export function DocsPage({
     ? findNeighbour(source.pageTree, url)
     : { previous: undefined, next: undefined };
   const hasToc = !full && toc.length > 1;
+  const chapters = toc.filter((item) => item.depth === 2);
 
   return (
     <main className="docs-page" data-full={full || undefined}>
@@ -45,6 +46,18 @@ export function DocsPage({
           {above && <p className="docs-above">{above}</p>}
           <h1>{title}</h1>
           {description && <p className="docs-lead">{description}</p>}
+          {hasToc && chapters.length > 1 && (
+            <nav aria-label="On this page" className="head-toc">
+              <p>On this page</p>
+              <ol>
+                {chapters.map((item) => (
+                  <li key={item.url}>
+                    <a href={item.url}>{item.title}</a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
         </header>
         <div className="prose-article">{children}</div>
         <footer className="docs-foot">
