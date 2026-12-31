@@ -18,7 +18,6 @@ const openapiServer = createOpenAPI({
 
 export const openapi = {
   server: openapiServer,
-  createProxy: openapiServer.createProxy,
   APIPage: createAPIPage(openapiServer, {
     shikiOptions: {
       themes: {
