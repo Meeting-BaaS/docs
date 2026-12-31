@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { cn } from '@/lib/cn';
 import { classifyHeading, SECTION_META } from '@/lib/release-sections';
+import { codeThemes } from '@/lib/code-theme';
 
 /**
  * Release notes are plain GitHub markdown, so they are compiled with
@@ -23,10 +24,7 @@ const compiler = createCompiler({
   format: 'md',
   rehypeCodeOptions: {
     lazy: true,
-    themes: {
-      light: 'vesper',
-      dark: 'vesper',
-    },
+    themes: codeThemes,
   },
 });
 

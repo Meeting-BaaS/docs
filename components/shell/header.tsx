@@ -21,8 +21,8 @@ interface HeaderProps {
 }
 
 /**
- * Always at the top: search in the middle, the sections underneath. On small
- * screens the second row opens the same navigation as a panel.
+ * Small screens only: the rail and the page list do not fit there, so the second
+ * row opens the same navigation as a panel.
  */
 export function Header({ tree, sections }: HeaderProps) {
   const menu = useRef<HTMLDialogElement>(null);
@@ -79,12 +79,9 @@ export function Header({ tree, sections }: HeaderProps) {
         </div>
       </div>
 
-      <nav aria-label="Sections" className="docs-frame max-lg:hidden">
-        <SectionTabs sections={sections} />
-      </nav>
       <button
         type="button"
-        className="docs-frame menu-row lg:hidden"
+        className="docs-frame menu-row"
         aria-haspopup="dialog"
         onClick={() => menu.current?.showModal()}
       >

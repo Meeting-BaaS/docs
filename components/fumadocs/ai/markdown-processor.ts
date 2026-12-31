@@ -10,6 +10,7 @@ import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
 import { createHighlighter } from 'shiki/bundle/web';
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
 import type { Root } from 'hast';
+import { codeTheme, codeThemes } from '@/lib/code-theme';
 
 interface MetaValue {
   name: string;
@@ -43,20 +44,15 @@ export function createProcessor(): Processor {
     return replaced;
   }
 
-  const themes = {
-    light: 'vesper',
-    dark: 'vesper',
-  };
-
   const rehypeShiki = createHighlighter({
     langs: [],
-    themes: ['vesper'],
+    themes: [codeTheme],
     engine: createJavaScriptRegexEngine(),
   }).then((highlighter) => {
     return rehypeShikiFromHighlighter(highlighter, {
       defaultLanguage: 'text',
       defaultColor: false,
-      themes,
+      themes: codeThemes,
       lazy: true,
       parseMetaString(meta) {
         const map: Record<string, string> = {};

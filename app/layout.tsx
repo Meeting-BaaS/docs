@@ -1,16 +1,12 @@
 import { AskAIHost } from '@/components/shell/ask-ai';
-import { Dock } from '@/components/formats/dock';
-import { FormatStrip } from '@/components/formats/format-strip';
-import { HandbookBar } from '@/components/formats/handbook-bar';
-import { Rail } from '@/components/formats/rail';
-import { SET_FORMAT } from '@/components/formats/formats';
 import { Header } from '@/components/shell/header';
+import { Rail } from '@/components/shell/rail';
 import { inter, jetBrainsMono } from '@/lib/fonts';
 import { baseUrl, createMetadata } from '@/lib/metadata';
 import { getSections } from '@/lib/sections';
 import { source } from '@/lib/source';
 import '@/styles/globals.css';
-import '@/styles/formats.css';
+import '@/styles/workbench.css';
 import type { Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { Providers } from './providers';
@@ -40,15 +36,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
     >
       <body className="font-sans">
-        {/* Before anything is drawn, so the page never shows the wrong format. */}
-        <script dangerouslySetInnerHTML={{ __html: SET_FORMAT }} />
         <Providers>
-          <FormatStrip />
           <Header tree={source.pageTree} sections={sections} />
-          <HandbookBar tree={source.pageTree} sections={sections} />
           <Rail sections={sections} />
           {children}
-          <Dock tree={source.pageTree} sections={sections} />
           <AskAIHost />
         </Providers>
       </body>

@@ -12,6 +12,7 @@ import { remarkAutoTypeTable } from 'fumadocs-typescript';
 import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
 import { z } from 'zod';
+import { codeThemes } from './lib/code-theme';
 import { rehypeChapters } from './lib/rehype-chapters';
 
 export const docs = defineDocs({
@@ -43,10 +44,7 @@ export default defineConfig({
       lazy: true,
       langs: ['ts', 'js', 'html', 'tsx', 'mdx', 'mermaid'],
       inline: 'tailing-curly-colon',
-      themes: {
-        light: 'vesper',
-        dark: 'vesper',
-      },
+      themes: codeThemes,
       transformers: [
         ...(rehypeCodeDefaultOptions.transformers ?? []),
         transformerTwoslash({

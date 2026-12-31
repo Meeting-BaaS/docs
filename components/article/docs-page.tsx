@@ -4,7 +4,6 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { source } from '@/lib/source';
-import { TableOfContents } from './toc';
 
 interface DocsPageProps {
   title: ReactNode;
@@ -12,7 +11,7 @@ interface DocsPageProps {
   /** What this page belongs to, above the title. */
   above?: ReactNode;
   toc?: Toc;
-  /** Endpoints: no contents on the right, the example takes that place. */
+  /** Endpoints: no list of contents, the example takes that place. */
   full?: boolean;
   /** Address used to find the previous and next page. Leave out to show neither. */
   url?: string;
@@ -36,7 +35,6 @@ export function DocsPage({
   const { previous, next } = url
     ? findNeighbour(source.pageTree, url)
     : { previous: undefined, next: undefined };
-  const hasToc = !full && toc.length > 1;
   const chapters = toc.filter((item) => item.depth === 2);
 
   return (
@@ -46,7 +44,7 @@ export function DocsPage({
           {above && <p className="docs-above">{above}</p>}
           <h1>{title}</h1>
           {description && <p className="docs-lead">{description}</p>}
-          {hasToc && chapters.length > 1 && (
+          {!full && chapters.length > 1 && (
             <nav aria-label="On this page" className="head-toc">
               <p>On this page</p>
               <ol>
@@ -95,11 +93,6 @@ export function DocsPage({
           )}
         </footer>
       </article>
-      {hasToc && (
-        <aside className="docs-toc">
-          <TableOfContents items={toc} />
-        </aside>
-      )}
     </main>
   );
 }

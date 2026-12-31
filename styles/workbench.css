@@ -1,0 +1,625 @@
+/* ==========================================================================
+   The layout: the whole window, with words on the left and code on ink beside
+   them. Not in a layer, so it wins over globals.css and over the utilities
+   Fumadocs puts on its own elements.
+   ========================================================================== */
+
+:root {
+  --ink: #1a2120;
+  --pane: 43%;
+  --gap: clamp(20px, 3vw, 44px);
+}
+
+.dark {
+  --ink: #101514;
+}
+
+.docs-page {
+  display: block;
+  min-height: calc(100dvh - var(--head));
+  padding: 0;
+}
+
+.docs-head {
+  margin: 0;
+  padding: 34px var(--gap) 8px;
+
+  & h1 {
+    font-size: 1.875rem;
+  }
+}
+
+.docs-page .prose-article {
+  padding: 14px var(--gap) 8px;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+.docs-foot {
+  margin: 0;
+  padding: 24px var(--gap) 60px;
+}
+
+.head-toc {
+  margin-top: 22px;
+  font-size: 14px;
+
+  & p {
+    display: none;
+  }
+
+  & ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  & a {
+    display: block;
+    padding: 4px 11px;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 6px;
+
+    &:hover {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+  }
+}
+
+.rail {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  width: 84px;
+  padding: 14px 6px;
+  overflow-y: auto;
+  background: #1a2120;
+  color: #a9bab8;
+  scrollbar-width: none;
+
+  .dark & {
+    background: #101514;
+  }
+}
+
+.rail-mark {
+  align-self: center;
+  margin-bottom: 14px;
+}
+
+.rail-item {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 2px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+
+  & svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  &:hover {
+    background: #2a3534;
+    color: #f4f9f8;
+  }
+
+  &[aria-current] {
+    background: #00dacc;
+    color: #1a2120;
+    font-weight: 600;
+  }
+}
+
+.rail-end {
+  margin-top: auto;
+}
+
+.rail-key {
+  color: #78fff0;
+}
+
+.side-search {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-block: 14px;
+  background: inherit;
+}
+
+/* The menu in the header holds the same lists. */
+@media (max-width: 1023px) {
+  .rail,
+  .docs-side,
+  .start .side-search {
+    display: none;
+  }
+
+  .part-code {
+    margin-inline: calc(-1 * var(--gap));
+
+    & .post-code {
+      border-radius: 0;
+    }
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --head: 0px;
+  }
+
+  .docs-header {
+    display: none;
+  }
+
+  body {
+    padding-left: 84px;
+  }
+
+  .docs-shell {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .docs-side {
+    padding: 0 12px 40px;
+    background: var(--surface);
+  }
+
+  .contents-nav {
+    font-size: 13.5px;
+
+    & li > :is(a, button) {
+      padding-block: 5px;
+    }
+
+    & li > :is(a, button) > svg:not(.contents-arrow) {
+      display: none;
+    }
+  }
+
+  /* Two panes, but only where there is code to put in the second one. */
+  .docs-page:has(.part-code, .endpoint) {
+    background: linear-gradient(
+      to right,
+      transparent calc(100% - var(--pane)),
+      var(--ink) calc(100% - var(--pane))
+    );
+
+    & .docs-foot {
+      margin-right: var(--pane);
+    }
+
+    /* What is on the page opens the second pane, so it never starts empty. */
+    & .docs-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) calc(var(--pane) - 1px);
+      align-items: start;
+      padding: 34px 0 8px;
+
+      & > * {
+        grid-column: 1;
+        margin-inline: var(--gap);
+      }
+
+      & > .head-toc {
+        grid-row: 1 / span 9;
+        grid-column: 2;
+        margin: 0 20px 20px;
+        color: #f4f9f8;
+
+        & p {
+          display: block;
+          margin-bottom: 8px;
+          color: #a9bab8;
+        }
+
+        & ol {
+          display: block;
+          columns: 2 180px;
+          column-gap: 24px;
+        }
+
+        & li {
+          break-inside: avoid;
+        }
+
+        & a {
+          padding: 4px 0;
+          border: 0;
+
+          &:hover {
+            background: none;
+            color: #78fff0;
+          }
+        }
+      }
+    }
+
+    & .docs-foot > nav {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    & .prose-article {
+      padding-inline: 0;
+    }
+
+    & .chapter > :is(h1, h2),
+    & .prose-article:not(:has(.endpoint)) > :not(.chapter) {
+      margin-right: var(--pane);
+      padding-inline: var(--gap);
+    }
+
+    & .part {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--pane);
+      align-items: start;
+
+      & > * {
+        grid-column: 1;
+        min-width: 0;
+        margin-inline: var(--gap);
+      }
+
+      & > .part-code {
+        position: sticky;
+        top: calc(var(--head) + 16px);
+        grid-row: 1 / span 60;
+        grid-column: 2;
+        margin: 0 0 20px;
+        padding-inline: 20px;
+      }
+
+      /* Margins do not merge in a grid. */
+      & > :not(h3, .part-code) {
+        margin-block: 0 1em;
+      }
+
+      & > h3 {
+        margin-top: 1.25rem;
+      }
+    }
+  }
+
+  /* With no code near the top, the list may hang below the heading. */
+  &
+    .docs-page:has(.part-code):not(:has(.chapter:nth-child(-n + 2) .part-code))
+    .head-toc {
+    height: 0;
+  }
+
+  .docs-page:not(:has(.part-code, .endpoint)) article {
+    max-width: 60rem;
+  }
+
+  .part-code {
+    & .post-code,
+    & .post-tabs {
+      margin-block: 0 14px;
+    }
+
+    & .post-code {
+      border: 1px solid rgb(244 249 248 / 14%);
+      background: #222b2a;
+    }
+
+    & .post-code > button {
+      background: #222b2a;
+    }
+
+    & .post-code > button:hover {
+      background: var(--primary);
+    }
+
+    & pre {
+      max-height: min(34rem, 100dvh - 180px);
+      padding: 16px 18px 18px;
+      overflow: auto;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    & [role='tab'] {
+      height: 32px;
+      padding-inline: 13px;
+      color: #a9bab8;
+      font-size: 13.5px;
+
+      &:hover {
+        background: #2a3534;
+      }
+
+      &[aria-selected='true'] {
+        background: #00dacc;
+        color: #1a2120;
+      }
+    }
+  }
+
+  .prose-article:has(.endpoint) {
+    grid-template-columns: minmax(0, 1fr) var(--pane);
+    column-gap: 0;
+
+    & > *,
+    & .endpoint > * {
+      margin-inline: var(--gap);
+    }
+
+    & .endpoint > .endpoint-example {
+      top: var(--head);
+      max-height: calc(100dvh - var(--head));
+      margin: 0;
+      border-radius: 0;
+
+      & > div {
+        padding: 6px 20px 20px;
+        background: transparent;
+      }
+    }
+  }
+}
+
+/* The documentation home. */
+.start {
+  width: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+  padding: 0 clamp(20px, 4vw, 64px) 72px;
+
+  & + footer .page-container {
+    max-width: 82rem;
+    padding-inline: clamp(20px, 4vw, 64px);
+  }
+}
+
+.start-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: 24px 40px;
+  padding-block: clamp(28px, 6vh, 64px) clamp(24px, 4vh, 44px);
+
+  & h1 {
+    max-width: 11em;
+    font-size: clamp(2.125rem, 4.1vw, 3.75rem);
+    line-height: 1.05;
+    letter-spacing: -0.042em;
+    text-wrap: balance;
+  }
+
+  & .side-search {
+    position: static;
+    max-width: 440px;
+    padding: 28px 0 0;
+  }
+}
+
+.start-print {
+  height: clamp(260px, 30vw, 430px);
+}
+
+.start-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--surface);
+  counter-reset: step;
+
+  & li + li {
+    border-left: 1px solid var(--hairline);
+  }
+
+  & a {
+    display: block;
+    height: 100%;
+    padding: 22px 24px 24px;
+    counter-increment: step;
+
+    &::before {
+      display: block;
+      margin-bottom: 20px;
+      color: var(--primary-text);
+      font-size: 2.25rem;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      content: counter(step);
+    }
+
+    &:hover {
+      background: var(--surface-3);
+    }
+  }
+
+  /* The one to press first. */
+  & li:first-child a {
+    background: #00dacc;
+    color: #1a2120;
+
+    &::before,
+    & span {
+      color: inherit;
+    }
+
+    &:hover {
+      background: #2fe6d9;
+    }
+  }
+
+  & strong {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  & svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  & span {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted-foreground);
+    font-size: 15px;
+  }
+}
+
+.start-api {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: 28px 40px;
+  margin-top: 16px;
+  padding: clamp(22px, 3vw, 40px);
+  border-radius: 10px;
+  background: var(--background);
+  color: var(--foreground);
+
+  & h2 {
+    font-size: clamp(1.5rem, 2.4vw, 2.125rem);
+    letter-spacing: -0.032em;
+  }
+
+  & p {
+    max-width: 30em;
+    margin-top: 10px;
+    color: var(--muted-foreground);
+    line-height: 1.6;
+  }
+}
+
+.start-open {
+  display: inline-flex;
+  margin-top: 22px;
+  padding: 9px 18px;
+  border-radius: 6px;
+  background: #00dacc;
+  color: #1a2120;
+  font-size: 15px;
+  font-weight: 600;
+
+  &:hover {
+    background: #2fe6d9;
+  }
+}
+
+.start-release {
+  margin-top: 28px;
+}
+
+.start-code .post-code {
+  margin-block: 0;
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+
+  & pre {
+    font-size: 13.5px;
+  }
+
+  & > button {
+    background: var(--surface);
+  }
+}
+
+.start-areas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+
+  & a {
+    display: block;
+    height: 100%;
+    padding: 22px 24px 24px;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 10px;
+
+    &:hover {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+  }
+
+  & svg {
+    width: 24px;
+    height: 24px;
+    margin-bottom: 16px;
+    color: var(--primary-text);
+  }
+
+  & strong {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+  }
+
+  & span {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted-foreground);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+}
+
+@media (max-width: 1100px) {
+  .start-api {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .start-areas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .start-hero,
+  .start-steps,
+  .start-areas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .start-print {
+    height: 220px;
+    order: -1;
+  }
+
+  .start-hero {
+    padding-top: 12px;
+  }
+
+  .start-steps li + li {
+    border-top: 1px solid var(--hairline);
+    border-left: 0;
+  }
+
+  .start-steps a {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    padding: 16px 18px;
+
+    &::before {
+      grid-row: span 2;
+      margin: 0;
+      font-size: 1.5rem;
+    }
+  }
+}

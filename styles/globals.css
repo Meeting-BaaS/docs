@@ -121,13 +121,28 @@
   --border: var(--hairline);
   --input: var(--hairline);
   --ring: #0b6b65;
+
+  /* What a call does, and how it ended. */
+  --get: #1d62a8;
+  --post: #0b6b65;
+  --change: #8a5300;
   --delete: #b4232a;
 
   /* Radius */
   --radius: 0.375rem;
 
   /* How tall the header is: what sticks, sticks below it. */
-  --head: 107px;
+  --head: 0px;
+
+  /* The same code colours as meetingbaas.com. Code is always on ink. */
+  --code-foreground: #f4f9f8;
+  --code-keyword: #8fc4bd;
+  --code-punctuation: #9fb3b0;
+  --code-function: #2fe6d9;
+  --code-constant: #2fe6d9;
+  --code-string: #a6fff5;
+  --code-comment: #93a5a2;
+  --code-token-string-expression: var(--code-string);
 
   --logo-disc: #1a2120;
   --logo-bubble: #00dacc;
@@ -167,6 +182,10 @@
   --border: var(--hairline);
   --input: var(--hairline);
   --ring: #78fff0;
+
+  --get: #8cc8ff;
+  --post: #2fe6d9;
+  --change: #ffc619;
   --delete: #ff8f8f;
 
   --logo-disc: transparent;
@@ -473,25 +492,6 @@
     }
   }
 
-  /* All of them still fit beside each other on a small laptop. */
-  @media (min-width: 1024px) and (max-width: 1180px) {
-    .section-tabs {
-      justify-content: space-between;
-      gap: 0;
-
-      & a {
-        gap: 6px;
-        padding: 0 7px;
-        font-size: 13.5px;
-      }
-
-      & svg {
-        width: 14px;
-        height: 14px;
-      }
-    }
-  }
-
   /* Small screens: one row that says where you are and opens the menu. */
   .menu-row {
     display: flex;
@@ -683,6 +683,10 @@
     --muted-foreground: #a9bab8;
     --primary-text: #78fff0;
     --ring: #78fff0;
+    --get: #8cc8ff;
+    --post: #2fe6d9;
+    --change: #ffc619;
+    --delete: #ff8f8f;
     background: var(--background);
     color: var(--foreground);
   }
@@ -1240,12 +1244,6 @@
    The page: contents, text, and what is on this page
    -------------------------------------------------------------------------- */
 
-  .docs-shell {
-    display: grid;
-    grid-template-columns: 276px minmax(0, 1fr);
-    align-items: start;
-  }
-
   .docs-side {
     position: sticky;
     top: var(--head);
@@ -1337,25 +1335,20 @@
     font-weight: 500;
     white-space: nowrap;
 
-    /* A call that changes something. */
-    &:not([data-method='GET']) {
-      color: var(--primary-text);
+    &[data-method='GET'] {
+      color: var(--get);
+    }
+
+    &[data-method='POST'] {
+      color: var(--post);
+    }
+
+    &:is([data-method='PUT'], [data-method='PATCH']) {
+      color: var(--change);
     }
 
     &[data-method='DELETE'] {
       color: var(--delete);
-    }
-  }
-
-  .docs-page {
-    display: grid;
-    grid-template-columns: minmax(0, 52rem) 224px;
-    gap: 0 clamp(32px, 4vw, 64px);
-    justify-content: space-between;
-    padding: 30px 0 100px clamp(28px, 3.4vw, 56px);
-
-    &[data-full] {
-      grid-template-columns: minmax(0, 1fr);
     }
   }
 
@@ -1398,22 +1391,6 @@
     color: var(--muted-foreground);
     font-size: 1.0625rem;
     line-height: 1.6;
-  }
-
-  .docs-toc {
-    position: sticky;
-    top: var(--head);
-    align-self: start;
-    max-height: calc(100dvh - var(--head));
-    margin-top: -30px;
-    padding: 30px 0 40px;
-    overflow-y: auto;
-    overflow-wrap: anywhere;
-    scrollbar-width: none;
-
-    & code {
-      font-size: 0.9em;
-    }
   }
 
   .docs-foot {
@@ -1471,31 +1448,6 @@
         width: 17px;
         height: 17px;
       }
-    }
-  }
-
-  @media (max-width: 1279px) {
-    .docs-page {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .docs-toc {
-      display: none;
-    }
-  }
-
-  @media (max-width: 1023px) {
-    .docs-shell {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    /* The menu holds the same list. */
-    .docs-side {
-      display: none;
-    }
-
-    .docs-page {
-      padding: 22px 0 80px;
     }
   }
 
@@ -1789,15 +1741,46 @@
   box-shadow: none;
 }
 
-/* Verbs in the page's own colours, like in the contents. */
-.endpoint .font-mono.font-medium[class*='-600'] {
-  color: var(--primary-text);
+/* Verbs in the same colours as in the contents. */
+.endpoint .font-mono.font-medium {
+  &[class*='text-green-'] {
+    color: var(--get);
+  }
+
+  &[class*='text-blue-'] {
+    color: var(--post);
+  }
+
+  &:is([class*='text-yellow-'], [class*='text-orange-']) {
+    color: var(--change);
+  }
+
+  &[class*='text-red-'] {
+    color: var(--delete);
+  }
 }
 
-/* Comments: the highlighter's own grey is too faint to read. */
-code span[style*='#8B8B8B94'] {
-  --shiki-light: #93a5a2 !important;
-  --shiki-dark: #93a5a2 !important;
+/* Answers: it worked, the request was wrong, or we failed. */
+.endpoint-example [role='tab'] {
+  &[id*='-trigger-2'] {
+    color: var(--post);
+  }
+
+  &[id*='-trigger-4'] {
+    color: var(--change);
+  }
+
+  &[id*='-trigger-5'] {
+    color: var(--delete);
+  }
+
+  &:is(
+      [id*='-trigger-2'],
+      [id*='-trigger-4'],
+      [id*='-trigger-5']
+    )[aria-selected='true'] {
+    border-color: currentcolor;
+  }
 }
 
 /* Code that Fumadocs draws itself, on ink like all other code. */

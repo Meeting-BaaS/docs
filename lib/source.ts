@@ -8,6 +8,7 @@ import {
   renderOperationLayout,
   renderWebhookLayout,
 } from '@/components/openapi/layouts';
+import { codeThemes } from './code-theme';
 import { methodNames } from './method-names';
 
 export const source = loader({
@@ -29,8 +30,7 @@ export const openapi = {
   server: openapiServer,
   createProxy: openapiServer.createProxy,
   APIPage: createAPIPage(openapiServer, {
-    // Code sits on ink in both themes, so both use the dark one.
-    shikiOptions: { themes: { dark: 'vesper', light: 'vesper' } },
+    shikiOptions: { themes: codeThemes },
     content: { renderOperationLayout, renderWebhookLayout },
   }),
 };
