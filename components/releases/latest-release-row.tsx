@@ -37,7 +37,7 @@ export async function LatestReleaseRow({ className }: { className?: string }) {
           className={cn(
             'inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 font-mono text-[12px] font-semibold whitespace-nowrap',
             latest.breaking
-              ? 'bg-red-500/15 text-red-700 dark:text-red-300'
+              ? 'bg-red-500/15 text-(--delete)'
               : 'bg-fd-primary/15 text-fd-primary',
           )}
           title={latest.breaking ? 'Contains breaking changes' : undefined}
@@ -57,7 +57,7 @@ export async function LatestReleaseRow({ className }: { className?: string }) {
         dateTime={latest.date ?? undefined}
         className="text-fd-muted-foreground"
       >
-        · {latest.dateLabel}
+        {latest.dateLabel}
       </time>
       <Link
         href={RELEASES_URL}
